@@ -273,7 +273,6 @@
           <p class="subtitle">Para continuar al Portal Corporativo Grupo Pacheco</p>
           <input type="email" id="input-email" class="field-input" autocomplete="username" placeholder="Correo electrónico, teléfono o Skype" aria-label="Correo electrónico">
           <div class="error-msg" id="error-email"></div>
-          <a class="link-text" id="link-no-access">¿No puede acceder a su cuenta?</a>
           <div class="actions">
             <button type="submit" class="btn btn-primary">Siguiente</button>
           </div>
@@ -288,7 +287,6 @@
           <h1>Escribir contraseña</h1>
           <input type="password" id="input-password" class="field-input" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña">
           <div class="error-msg" id="error-password"></div>
-          <a class="link-text" id="link-forgot">¿Olvidó su contraseña?</a>
           <div class="actions">
             <button type="submit" class="btn btn-primary">Iniciar sesión</button>
           </div>
@@ -422,11 +420,6 @@
 
     document.getElementById('btn-stay-yes').addEventListener('click', () => finishLogin(true));
     document.getElementById('btn-stay-no').addEventListener('click', () => finishLogin(false));
-
-    // Enlaces informativos de la simulación
-    const infoMsg = 'Simulación: contacte al área de TI de Grupo Pacheco para soporte de cuentas Microsoft 365.';
-    document.getElementById('link-no-access').addEventListener('click', () => alert(infoMsg));
-    document.getElementById('link-forgot').addEventListener('click', () => alert(infoMsg));
   </script>
 </body>
 </html>
