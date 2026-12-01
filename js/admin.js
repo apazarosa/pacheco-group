@@ -1,502 +1,602 @@
 /**
  * Grupo Pacheco (Corporación Domingo Savio)
- * Módulo del Panel de Control CMS (admin.js)
- * Maneja el Drawer/Modal administrativo, formularios CRUD y reactividad instantánea
+ * Módulo del Panel de Control CMS Independiente (admin.html)
+ * Gestiona Sistemas, Unidades del Holding, Misión/Visión y Respaldo JSON
  */
 
-const Admin = {
-  drawerEl: null,
-  overlayEl: null,
-  activeTab: 'cms-unidades',
-  editingUnitId: null,
-  editingSysId: null,
-  unitFilterQuery: '',
-  systemFilterQuery: '',
+const TAB_META = {
+  'tab-sistemas': {
+    title: 'Sistemas & Intranet',
+    subtitle: 'Administra los accesos directos, enlaces y descripciones del hub digital.'
+  },
+  'tab-unidades': {
+    title: 'Unidades del Holding',
+    subtitle: 'Gestiona las empresas, colegios, clínicas y alianzas estratégicas del grupo.'
+  },
+  'tab-institucional': {
+    title: 'Misión & Visión',
+    subtitle: 'Actualiza los textos institucionales mostrados en Quiénes Somos.'
+  }
+};
+
+const TYPE_LABELS = {
+  Interno: 'Sistema Interno',
+  Externo: 'ERP / Externo',
+  M365: 'Documentación & M365'
+};
+
+const CATEGORY_LABELS = {
+  Educacion: 'Educación',
+  Salud: 'Salud',
+  Entretenimiento: 'Entretenimiento',
+  Inmobiliario: 'Inmobiliario'
+};
+
+const AdminPage = {
+  activeTab: 'tab-sistemas',
+  sysSearch: '',
+  sysTypeFilter: 'todos',
+  unitSearch: '',
+  unitCatFilter: 'todos',
+  modalMode: null, // 'sistema' | 'unidad'
+  editingId: null,
+  pendingLogoVal: '',
 
   init() {
-    this.drawerEl = document.querySelector('#cms-drawer');
-    this.overlayEl = document.querySelector('#cms-overlay');
-
-    this.bindDrawerTriggers();
-    this.bindTabNavigation();
-    this.bindSearchFilters();
-    this.bindImageUploaders();
-    this.bindUnitForm();
-    this.bindSystemForm();
-    this.bindMisionVisionForm();
-
-    this.refreshAllLists();
+    window.PachecoStore.init();
+    this.setupTheme();
+    this.bindNavigation();
+    this.bindFilters();
+    this.bindModal();
+    this.bindInstitutionalForm();
+    this.renderAll();
   },
 
-  /**
-   * Buscadores en tiempo real dentro de las listas del CMS
-   */
-  bindSearchFilters() {
-    const unitsSearch = document.querySelector('#cms-search-units-input');
-    if (unitsSearch) {
-      unitsSearch.addEventListener('input', (e) => {
-        this.unitFilterQuery = e.target.value.toLowerCase().trim();
-        const db = window.PachecoStore.get();
-        this.renderUnitsAdminList(db.unidades);
-      });
-    }
-
-    const sysSearch = document.querySelector('#cms-search-systems-input');
-    if (sysSearch) {
-      sysSearch.addEventListener('input', (e) => {
-        this.systemFilterQuery = e.target.value.toLowerCase().trim();
-        const db = window.PachecoStore.get();
-        this.renderSystemsAdminList(db.sistemas);
-      });
-    }
+  escapeHtml(str = '') {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   },
 
-  /**
-   * Apertura y cierre del Drawer Administrativo
-   */
-  bindDrawerTriggers() {
-    const openBtns = document.querySelectorAll('.btn-open-cms');
-    const closeBtn = document.querySelector('#btn-close-cms');
+  /* ================= TEMA CLARO / OSCURO ================= */
+  setupTheme() {
+    const THEME_KEY = 'pacheco_theme';
+    const saved = localStorage.getItem(THEME_KEY);
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initial = saved || (prefersDark ? 'dark' : 'light');
+    this.applyTheme(initial);
 
-    openBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        this.open();
-      });
-    });
-
-    if (closeBtn) {
-      closeBtn.addEventListener('click', () => this.close());
-    }
-
-    if (this.overlayEl) {
-      this.overlayEl.addEventListener('click', () => this.close());
-    }
-
-    // Tecla ESC para cerrar
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.isOpen()) {
-        this.close();
-      }
-    });
-  },
-
-  open() {
-    if (this.drawerEl && this.overlayEl) {
-      this.drawerEl.classList.add('open');
-      this.overlayEl.classList.add('visible');
-      document.body.style.overflow = 'hidden';
-      this.refreshAllLists();
-      this.loadMisionVisionValues();
-    }
-  },
-
-  close() {
-    if (this.drawerEl && this.overlayEl) {
-      this.drawerEl.classList.remove('open');
-      this.overlayEl.classList.remove('visible');
-      document.body.style.overflow = '';
-      this.resetForms();
-    }
-  },
-
-  isOpen() {
-    return this.drawerEl && this.drawerEl.classList.contains('open');
-  },
-
-  /**
-   * Pestañas dentro del CMS
-   */
-  bindTabNavigation() {
-    const tabBtns = document.querySelectorAll('.cms-tab-btn');
-    tabBtns.forEach(btn => {
+    const btn = document.querySelector('#admin-theme-toggle');
+    if (btn) {
       btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-target');
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        this.applyTheme(next);
+        localStorage.setItem(THEME_KEY, next);
+      });
+    }
+  },
+
+  applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const icon = document.querySelector('#admin-theme-icon');
+    if (icon) {
+      icon.className = theme === 'dark' ? 'ri-sun-line' : 'ri-moon-line';
+    }
+  },
+
+  /* ================= NAVEGACIÓN & SIDEBAR MÓVIL ================= */
+  bindNavigation() {
+    const navItems = document.querySelectorAll('.admin-nav-item');
+    const sidebar = document.querySelector('#admin-sidebar');
+    const backdrop = document.querySelector('#sidebar-backdrop');
+    const openBtn = document.querySelector('#mobile-sidebar-btn');
+    const closeBtn = document.querySelector('#sidebar-close-btn');
+
+    const closeSidebar = () => {
+      sidebar?.classList.remove('open');
+      backdrop?.classList.remove('open');
+    };
+
+    openBtn?.addEventListener('click', () => {
+      sidebar?.classList.add('open');
+      backdrop?.classList.add('open');
+    });
+    closeBtn?.addEventListener('click', closeSidebar);
+    backdrop?.addEventListener('click', closeSidebar);
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const target = item.getAttribute('data-tab');
         if (!target) return;
 
-        tabBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        this.activeTab = target;
+        navItems.forEach(btn => btn.classList.remove('active'));
+        item.classList.add('active');
 
-        document.querySelectorAll('.cms-tab-content').forEach(view => {
-          view.style.display = view.id === target ? 'block' : 'none';
+        document.querySelectorAll('.tab-view').forEach(section => {
+          section.style.display = section.id === target ? 'block' : 'none';
         });
 
-        this.activeTab = target;
+        const meta = TAB_META[target];
+        if (meta) {
+          document.querySelector('#admin-page-title').textContent = meta.title;
+          document.querySelector('#admin-page-subtitle').textContent = meta.subtitle;
+        }
+
+        if (target === 'tab-institucional') {
+          this.loadInstitutionalValues();
+        }
+        closeSidebar();
       });
     });
   },
 
-  /**
-   * Refresca las listas de gestión del CMS
-   */
-  refreshAllLists() {
-    const db = window.PachecoStore.get();
-    this.renderUnitsAdminList(db.unidades);
-    this.renderSystemsAdminList(db.sistemas);
+  /* ================= BUSCADORES Y FILTROS ================= */
+  bindFilters() {
+    const sysSearchEl = document.querySelector('#search-sistemas');
+    sysSearchEl?.addEventListener('input', (e) => {
+      this.sysSearch = e.target.value.toLowerCase().trim();
+      this.renderSystemsTable();
+    });
+
+    document.querySelectorAll('#filter-sistemas-pills .filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#filter-sistemas-pills .filter-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        this.sysTypeFilter = pill.getAttribute('data-type') || 'todos';
+        this.renderSystemsTable();
+      });
+    });
+
+    const unitSearchEl = document.querySelector('#search-unidades');
+    unitSearchEl?.addEventListener('input', (e) => {
+      this.unitSearch = e.target.value.toLowerCase().trim();
+      this.renderUnitsTable();
+    });
+
+    document.querySelectorAll('#filter-unidades-pills .filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#filter-unidades-pills .filter-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        this.unitCatFilter = pill.getAttribute('data-cat') || 'todos';
+        this.renderUnitsTable();
+      });
+    });
+
+    document.querySelector('#btn-new-sistema')?.addEventListener('click', () => this.openModal('sistema', null));
+    document.querySelector('#btn-new-unidad')?.addEventListener('click', () => this.openModal('unidad', null));
   },
 
-  // ================= 1. ADMINISTRACIÓN DE UNIDADES DE NEGOCIO =================
-  renderUnitsAdminList(unidades = []) {
-    const list = document.querySelector('#cms-units-list');
-    if (!list) return;
+  /* ================= RENDERIZADO DE TABLAS ================= */
+  renderAll() {
+    const db = window.PachecoStore.get();
+    const sysBadge = document.querySelector('#badge-sistemas');
+    const unitBadge = document.querySelector('#badge-unidades');
+    if (sysBadge) sysBadge.textContent = (db.sistemas || []).length;
+    if (unitBadge) unitBadge.textContent = (db.unidades || []).length;
 
-    let items = [...unidades];
-    if (this.unitFilterQuery) {
-      const q = this.unitFilterQuery;
-      items = items.filter(u =>
-        u.nombre.toLowerCase().includes(q) ||
-        (u.categoria && u.categoria.toLowerCase().includes(q))
+    this.renderSystemsTable();
+    this.renderUnitsTable();
+    this.loadInstitutionalValues();
+  },
+
+  renderSystemsTable() {
+    const tbody = document.querySelector('#tbody-sistemas');
+    if (!tbody) return;
+
+    const { sistemas = [] } = window.PachecoStore.get();
+    let list = [...sistemas];
+
+    if (this.sysTypeFilter !== 'todos') {
+      list = list.filter(s => (s.tipo || '').toLowerCase() === this.sysTypeFilter.toLowerCase());
+    }
+    if (this.sysSearch) {
+      const q = this.sysSearch;
+      list = list.filter(s =>
+        (s.nombre || '').toLowerCase().includes(q) ||
+        (s.tipo || '').toLowerCase().includes(q) ||
+        (s.url || '').toLowerCase().includes(q)
       );
     }
 
-    if (items.length === 0) {
-      list.innerHTML = '<p class="cms-empty-note" style="text-align: center; padding: 28px; color: var(--text-muted);"><i class="ri-search-eye-line" style="font-size: 1.5rem; display: block; margin-bottom: 6px;"></i>No se encontraron unidades.</p>';
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr class="empty-table-row"><td colspan="5">No se encontraron sistemas con los filtros actuales.</td></tr>`;
       return;
     }
 
-    list.innerHTML = items.map(u => `
-      <div class="cms-item-card" data-id="${u.id}">
-        <div class="cms-item-info">
-          <div class="cms-item-title-row">
-            <strong>${u.nombre}</strong>
+    tbody.innerHTML = list.map(sys => {
+      const badgeClass = (sys.tipo || '').toLowerCase();
+      const iconHtml = sys.logo_img
+        ? `<img src="${this.escapeHtml(sys.logo_img)}" alt="${this.escapeHtml(sys.nombre)}">`
+        : `<i class="${this.escapeHtml(sys.icono || 'ri-link-m')}"></i>`;
+
+      return `
+        <tr>
+          <td>
+            <div class="table-item-icon ${sys.logo_img ? 'has-logo' : ''}" style="${sys.logo_img ? '' : `background: ${this.escapeHtml(sys.color || '#009B8E')};`}">
+              ${iconHtml}
+            </div>
+          </td>
+          <td>
+            <div class="cell-title">${this.escapeHtml(sys.nombre)}</div>
+            <div class="cell-desc">${this.escapeHtml(sys.descripcion || '')}</div>
+          </td>
+          <td>
+            <span class="type-badge ${badgeClass}">${this.escapeHtml(TYPE_LABELS[sys.tipo] || sys.tipo || 'Interno')}</span>
+          </td>
+          <td>
+            <a href="${this.escapeHtml(sys.url || '#')}" target="_blank" rel="noopener noreferrer" class="url-link">
+              <span>${this.escapeHtml(sys.url || '')}</span>
+              <i class="ri-external-link-line"></i>
+            </a>
+          </td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="action-btn edit" data-action="edit-sys" data-id="${this.escapeHtml(sys.id)}" title="Editar">
+                <i class="ri-edit-line"></i>
+              </button>
+              <button type="button" class="action-btn delete" data-action="del-sys" data-id="${this.escapeHtml(sys.id)}" title="Eliminar">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-action="edit-sys"]').forEach(btn => {
+      btn.addEventListener('click', () => this.openModal('sistema', btn.getAttribute('data-id')));
+    });
+    tbody.querySelectorAll('[data-action="del-sys"]').forEach(btn => {
+      btn.addEventListener('click', () => this.deleteSistema(btn.getAttribute('data-id')));
+    });
+  },
+
+  renderUnitsTable() {
+    const tbody = document.querySelector('#tbody-unidades');
+    if (!tbody) return;
+
+    const { unidades = [] } = window.PachecoStore.get();
+    let list = [...unidades];
+
+    if (this.unitCatFilter !== 'todos') {
+      list = list.filter(u => (u.categoria || '').toLowerCase() === this.unitCatFilter.toLowerCase());
+    }
+    if (this.unitSearch) {
+      const q = this.unitSearch;
+      list = list.filter(u =>
+        (u.nombre || '').toLowerCase().includes(q) ||
+        (u.categoria || '').toLowerCase().includes(q) ||
+        (u.url || '').toLowerCase().includes(q)
+      );
+    }
+
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr class="empty-table-row"><td colspan="5">No se encontraron unidades con los filtros actuales.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(unit => `
+      <tr>
+        <td>
+          <div class="table-unit-logo">
+            <img src="${this.escapeHtml(unit.logo_img || 'assets/images/Logo.jpeg')}" alt="${this.escapeHtml(unit.nombre)}">
           </div>
-          <span class="cms-item-meta">${u.categoria} &bull; <a href="${u.url || '#'}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary);">${u.url || 'Sin enlace'}</a></span>
+        </td>
+        <td>
+          <div class="cell-title">${this.escapeHtml(unit.nombre)}</div>
+          <div class="cell-desc">${this.escapeHtml(unit.descripcion || '')}</div>
+        </td>
+        <td>
+          <span class="type-badge">${this.escapeHtml(CATEGORY_LABELS[unit.categoria] || unit.categoria || 'Educación')}</span>
+        </td>
+        <td>
+          <a href="${this.escapeHtml(unit.url || '#')}" target="_blank" rel="noopener noreferrer" class="url-link">
+            <span>${this.escapeHtml(unit.url || '')}</span>
+            <i class="ri-external-link-line"></i>
+          </a>
+        </td>
+        <td>
+          <div class="table-actions">
+            <button type="button" class="action-btn edit" data-action="edit-unit" data-id="${this.escapeHtml(unit.id)}" title="Editar">
+              <i class="ri-edit-line"></i>
+            </button>
+            <button type="button" class="action-btn delete" data-action="del-unit" data-id="${this.escapeHtml(unit.id)}" title="Eliminar">
+              <i class="ri-delete-bin-line"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('[data-action="edit-unit"]').forEach(btn => {
+      btn.addEventListener('click', () => this.openModal('unidad', btn.getAttribute('data-id')));
+    });
+    tbody.querySelectorAll('[data-action="del-unit"]').forEach(btn => {
+      btn.addEventListener('click', () => this.deleteUnidad(btn.getAttribute('data-id')));
+    });
+  },
+
+  /* ================= MODAL AMPLIO DE CREACIÓN / EDICIÓN ================= */
+  bindModal() {
+    const overlay = document.querySelector('#admin-modal');
+    const closeBtn = document.querySelector('#modal-close-btn');
+    const cancelBtn = document.querySelector('#modal-cancel-btn');
+    const form = document.querySelector('#modal-form');
+
+    closeBtn?.addEventListener('click', () => this.closeModal());
+    cancelBtn?.addEventListener('click', () => this.closeModal());
+    overlay?.addEventListener('click', (e) => {
+      if (e.target === overlay) this.closeModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay?.classList.contains('open')) {
+        this.closeModal();
+      }
+    });
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.handleModalSubmit();
+    });
+  },
+
+  openModal(mode, id) {
+    this.modalMode = mode;
+    this.editingId = id;
+    const db = window.PachecoStore.get();
+
+    const item = id
+      ? (mode === 'sistema'
+          ? db.sistemas.find(s => s.id === id)
+          : db.unidades.find(u => u.id === id))
+      : null;
+
+    this.pendingLogoVal = item?.logo_img || '';
+
+    const titleEl = document.querySelector('#modal-title');
+    const subtitleEl = document.querySelector('#modal-subtitle');
+    const formEl = document.querySelector('#modal-form');
+
+    if (mode === 'sistema') {
+      titleEl.textContent = item ? `Editar: ${item.nombre}` : 'Nuevo Sistema o Enlace';
+      subtitleEl.textContent = 'Configura el acceso que aparecerá en el Hub de Sistemas.';
+      formEl.innerHTML = this.buildSystemFormHtml(item);
+      this.bindMediaControls('sistema', item?.icono || 'ri-link-m');
+    } else {
+      titleEl.textContent = item ? `Editar: ${item.nombre}` : 'Nueva Unidad del Holding';
+      subtitleEl.textContent = 'Configura la empresa o institución del catálogo corporativo.';
+      formEl.innerHTML = this.buildUnitFormHtml(item);
+      this.bindMediaControls('unidad');
+    }
+
+    document.querySelector('#admin-modal')?.classList.add('open');
+  },
+
+  closeModal() {
+    document.querySelector('#admin-modal')?.classList.remove('open');
+    this.modalMode = null;
+    this.editingId = null;
+    this.pendingLogoVal = '';
+  },
+
+  buildSystemFormHtml(sys) {
+    const tipo = sys?.tipo || 'Interno';
+    const logoUrl = sys?.logo_img && !sys.logo_img.startsWith('data:') ? sys.logo_img : '';
+    const hasLogo = Boolean(sys?.logo_img);
+
+    return `
+      <div class="form-group">
+        <label class="form-label" for="m-sys-name">Nombre del Sistema *</label>
+        <input type="text" id="m-sys-name" class="form-control" required value="${this.escapeHtml(sys?.nombre || '')}" placeholder="Ej: SAP S/4HANA Cloud">
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="m-sys-type">Tipo de Sistema *</label>
+          <select id="m-sys-type" class="form-control" required>
+            <option value="Interno" ${tipo === 'Interno' ? 'selected' : ''}>Sistema Interno</option>
+            <option value="Externo" ${tipo === 'Externo' ? 'selected' : ''}>ERP / Externo</option>
+            <option value="M365" ${tipo === 'M365' ? 'selected' : ''}>Documentación & M365</option>
+          </select>
         </div>
-        <div class="cms-item-actions">
-          <button type="button" class="cms-btn-icon edit" onclick="Admin.editUnit('${u.id}')" title="Editar Unidad">
-            <i class="ri-edit-line"></i>
-          </button>
-          <button type="button" class="cms-btn-icon delete" onclick="Admin.deleteUnit('${u.id}', '${u.nombre}')" title="Eliminar">
-            <i class="ri-delete-bin-line"></i>
-          </button>
+
+        <div class="form-group">
+          <label class="form-label" for="m-sys-url">URL de Acceso *</label>
+          <input type="url" id="m-sys-url" class="form-control" required value="${this.escapeHtml(sys?.url || '')}" placeholder="https://...">
         </div>
       </div>
-    `).join('');
+
+      <div class="form-group">
+        <label class="form-label">Logotipo o Ícono del Sistema</label>
+        <div class="media-upload-box">
+          <div class="media-preview-tile ${hasLogo ? 'unit-preview' : ''}" id="m-preview-tile" style="${hasLogo ? '' : `background: ${this.escapeHtml(sys?.color || '#009B8E')};`}">
+            <img id="m-preview-img" src="${hasLogo ? this.escapeHtml(sys.logo_img) : ''}" alt="Preview" style="${hasLogo ? '' : 'display:none;'}">
+            <i id="m-preview-icon" class="${this.escapeHtml(sys?.icono || 'ri-link-m')}" style="${hasLogo ? 'display:none;' : ''}"></i>
+          </div>
+          <div class="media-controls">
+            <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+              <i class="ri-upload-2-line"></i> Subir Imagen...
+              <input type="file" id="m-file-input" accept="image/*" style="display: none;">
+            </label>
+            <button type="button" id="m-remove-logo" class="btn btn-outline btn-sm" style="${hasLogo ? '' : 'display:none;'}">
+              <i class="ri-delete-bin-line"></i> Usar Ícono
+            </button>
+          </div>
+        </div>
+        <div class="form-row-2" style="margin-top: 10px;">
+          <input type="text" id="m-logo-url" class="form-control" value="${this.escapeHtml(logoUrl)}" placeholder="O pegar URL/ruta de imagen...">
+          <input type="text" id="m-sys-icon" class="form-control" value="${this.escapeHtml(sys?.icono || '')}" placeholder="Clase RemixIcon (ej: ri-cloud-line)">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="m-sys-desc">Descripción Breve *</label>
+        <textarea id="m-sys-desc" class="form-control" required placeholder="Propósito de la plataforma y usuarios habilitados...">${this.escapeHtml(sys?.descripcion || '')}</textarea>
+      </div>
+    `;
   },
 
-  /**
-   * Manejo interactivo de carga de archivos (Logos e Imágenes) con FileReader y Base64
-   */
-  bindImageUploaders() {
-    // 1. Uploader para Unidades de Negocio
-    const unitFileInput = document.querySelector('#unit-input-file');
-    const unitLogoVal = document.querySelector('#unit-input-logo-val');
-    const unitLogoUrl = document.querySelector('#unit-input-logo-url');
-    const unitPreviewImg = document.querySelector('#unit-logo-preview-img');
-    const unitRemoveBtn = document.querySelector('#btn-remove-unit-logo');
+  buildUnitFormHtml(unit) {
+    const cat = unit?.categoria || 'Educacion';
+    const currentLogo = unit?.logo_img || 'assets/images/Logo.jpeg';
+    const logoUrl = currentLogo.startsWith('data:') ? '' : currentLogo;
 
-    if (unitFileInput) {
-      unitFileInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+    return `
+      <div class="form-group">
+        <label class="form-label" for="m-unit-name">Nombre de la Unidad *</label>
+        <input type="text" id="m-unit-name" class="form-control" required value="${this.escapeHtml(unit?.nombre || '')}" placeholder="Ej: CardioSalud Bolivia">
+      </div>
 
-        if (!file.type.startsWith('image/')) {
-          this.toast('Por favor seleccione un archivo de imagen válido', 'error');
-          return;
-        }
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="m-unit-cat">Categoría *</label>
+          <select id="m-unit-cat" class="form-control" required>
+            <option value="Educacion" ${cat === 'Educacion' ? 'selected' : ''}>Educación</option>
+            <option value="Salud" ${cat === 'Salud' ? 'selected' : ''}>Salud</option>
+            <option value="Entretenimiento" ${cat === 'Entretenimiento' ? 'selected' : ''}>Entretenimiento</option>
+            <option value="Inmobiliario" ${cat === 'Inmobiliario' ? 'selected' : ''}>Inmobiliario</option>
+          </select>
+        </div>
 
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const result = event.target.result;
-          if (unitPreviewImg) unitPreviewImg.src = result;
-          if (unitLogoVal) unitLogoVal.value = result;
-          if (unitLogoUrl) unitLogoUrl.value = '';
-          if (unitRemoveBtn) unitRemoveBtn.style.display = 'inline-flex';
-          this.toast('Logotipo cargado exitosamente', 'success');
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+        <div class="form-group">
+          <label class="form-label" for="m-unit-url">URL Oficial *</label>
+          <input type="url" id="m-unit-url" class="form-control" required value="${this.escapeHtml(unit?.url || '')}" placeholder="https://...">
+        </div>
+      </div>
 
-    if (unitLogoUrl) {
-      unitLogoUrl.addEventListener('input', (e) => {
-        const val = e.target.value.trim();
-        if (val) {
-          if (unitPreviewImg) unitPreviewImg.src = val;
-          if (unitLogoVal) unitLogoVal.value = val;
-          if (unitRemoveBtn) unitRemoveBtn.style.display = 'inline-flex';
-        } else if (!unitLogoVal.value) {
-          if (unitPreviewImg) unitPreviewImg.src = 'assets/images/Logo.jpeg';
-          if (unitRemoveBtn) unitRemoveBtn.style.display = 'none';
-        }
-      });
-    }
+      <div class="form-group">
+        <label class="form-label">Logotipo de la Unidad</label>
+        <div class="media-upload-box">
+          <div class="media-preview-tile unit-preview">
+            <img id="m-preview-img" src="${this.escapeHtml(currentLogo)}" alt="Preview">
+          </div>
+          <div class="media-controls">
+            <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+              <i class="ri-upload-2-line"></i> Subir Logo...
+              <input type="file" id="m-file-input" accept="image/*" style="display: none;">
+            </label>
+            <button type="button" id="m-remove-logo" class="btn btn-outline btn-sm" style="${currentLogo !== 'assets/images/Logo.jpeg' ? '' : 'display:none;'}">
+              <i class="ri-delete-bin-line"></i> Predeterminado
+            </button>
+          </div>
+        </div>
+        <input type="text" id="m-logo-url" class="form-control" style="margin-top: 10px;" value="${this.escapeHtml(logoUrl)}" placeholder="O pegar URL/ruta (ej: assets/images/UPDS.jpg)">
+      </div>
 
-    if (unitRemoveBtn) {
-      unitRemoveBtn.addEventListener('click', () => {
-        if (unitPreviewImg) unitPreviewImg.src = 'assets/images/Logo.jpeg';
-        if (unitLogoVal) unitLogoVal.value = '';
-        if (unitLogoUrl) unitLogoUrl.value = '';
-        if (unitFileInput) unitFileInput.value = '';
-        unitRemoveBtn.style.display = 'none';
-      });
-    }
-
-    // 2. Uploader para Sistemas e Intranet
-    const sysFileInput = document.querySelector('#sys-input-file');
-    const sysLogoVal = document.querySelector('#sys-input-logo-val');
-    const sysLogoUrl = document.querySelector('#sys-input-logo-url');
-    const sysIconInput = document.querySelector('#sys-input-icon');
-    const sysPreviewImg = document.querySelector('#sys-logo-preview-img');
-    const sysPreviewIcon = document.querySelector('#sys-logo-preview-icon');
-    const sysRemoveBtn = document.querySelector('#btn-remove-sys-logo');
-
-    if (sysFileInput) {
-      sysFileInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-
-        if (!file.type.startsWith('image/')) {
-          this.toast('Por favor seleccione una imagen válida', 'error');
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const result = event.target.result;
-          if (sysPreviewImg) {
-            sysPreviewImg.src = result;
-            sysPreviewImg.style.display = 'block';
-          }
-          if (sysPreviewIcon) sysPreviewIcon.style.display = 'none';
-          if (sysLogoVal) sysLogoVal.value = result;
-          if (sysLogoUrl) sysLogoUrl.value = '';
-          if (sysRemoveBtn) sysRemoveBtn.style.display = 'inline-flex';
-          this.toast('Logo del sistema cargado', 'success');
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    if (sysLogoUrl) {
-      sysLogoUrl.addEventListener('input', (e) => {
-        const val = e.target.value.trim();
-        if (val) {
-          if (sysPreviewImg) {
-            sysPreviewImg.src = val;
-            sysPreviewImg.style.display = 'block';
-          }
-          if (sysPreviewIcon) sysPreviewIcon.style.display = 'none';
-          if (sysLogoVal) sysLogoVal.value = val;
-          if (sysRemoveBtn) sysRemoveBtn.style.display = 'inline-flex';
-        } else if (!sysLogoVal.value) {
-          if (sysPreviewImg) {
-            sysPreviewImg.src = '';
-            sysPreviewImg.style.display = 'none';
-          }
-          if (sysPreviewIcon) {
-            sysPreviewIcon.style.display = 'block';
-            sysPreviewIcon.className = (sysIconInput && sysIconInput.value.trim()) || 'ri-link-m';
-          }
-          if (sysRemoveBtn) sysRemoveBtn.style.display = 'none';
-        }
-      });
-    }
-
-    if (sysIconInput) {
-      sysIconInput.addEventListener('input', (e) => {
-        const iconClass = e.target.value.trim();
-        if ((!sysLogoVal || !sysLogoVal.value) && (!sysLogoUrl || !sysLogoUrl.value.trim())) {
-          if (sysPreviewIcon) sysPreviewIcon.className = iconClass || 'ri-link-m';
-        }
-      });
-    }
-
-    if (sysRemoveBtn) {
-      sysRemoveBtn.addEventListener('click', () => {
-        if (sysPreviewImg) {
-          sysPreviewImg.src = '';
-          sysPreviewImg.style.display = 'none';
-        }
-        if (sysPreviewIcon) {
-          sysPreviewIcon.style.display = 'block';
-          sysPreviewIcon.className = (sysIconInput && sysIconInput.value.trim()) || 'ri-link-m';
-        }
-        if (sysLogoVal) sysLogoVal.value = '';
-        if (sysLogoUrl) sysLogoUrl.value = '';
-        if (sysFileInput) sysFileInput.value = '';
-        sysRemoveBtn.style.display = 'none';
-      });
-    }
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="m-unit-desc">Descripción Detallada *</label>
+        <textarea id="m-unit-desc" class="form-control" required placeholder="Alcance, propuesta de valor y cobertura...">${this.escapeHtml(unit?.descripcion || '')}</textarea>
+      </div>
+    `;
   },
 
-  bindUnitForm() {
-    const form = document.querySelector('#cms-form-unit');
-    const cancelBtn = document.querySelector('#btn-cancel-unit-edit');
+  bindMediaControls(mode, fallbackIcon = 'ri-link-m') {
+    const fileInput = document.querySelector('#m-file-input');
+    const urlInput = document.querySelector('#m-logo-url');
+    const iconInput = document.querySelector('#m-sys-icon');
+    const removeBtn = document.querySelector('#m-remove-logo');
+    const previewTile = document.querySelector('#m-preview-tile');
+    const previewImg = document.querySelector('#m-preview-img');
+    const previewIcon = document.querySelector('#m-preview-icon');
 
-    if (!form) return;
+    const showImage = (src) => {
+      if (previewTile) {
+        previewTile.classList.add('unit-preview');
+        previewTile.style.background = '';
+      }
+      if (previewImg) {
+        previewImg.src = src;
+        previewImg.style.display = 'block';
+      }
+      if (previewIcon) previewIcon.style.display = 'none';
+      if (removeBtn) removeBtn.style.display = 'inline-flex';
+    };
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
+    const showDefault = () => {
+      if (mode === 'sistema') {
+        if (previewTile) {
+          previewTile.classList.remove('unit-preview');
+          previewTile.style.background = '#009B8E';
+        }
+        if (previewImg) {
+          previewImg.src = '';
+          previewImg.style.display = 'none';
+        }
+        if (previewIcon) {
+          previewIcon.style.display = 'block';
+          previewIcon.className = (iconInput?.value.trim()) || fallbackIcon;
+        }
+        this.pendingLogoVal = '';
+      } else {
+        if (previewImg) {
+          previewImg.src = 'assets/images/Logo.jpeg';
+          previewImg.style.display = 'block';
+        }
+        this.pendingLogoVal = 'assets/images/Logo.jpeg';
+      }
+      if (urlInput) urlInput.value = '';
+      if (fileInput) fileInput.value = '';
+      if (removeBtn) removeBtn.style.display = 'none';
+    };
 
-      const nombre = document.querySelector('#unit-input-name').value.trim();
-      const categoria = document.querySelector('#unit-input-category').value;
-      const descripcion = document.querySelector('#unit-input-desc').value.trim();
-      const url = document.querySelector('#unit-input-url').value.trim();
-      const logoImg = document.querySelector('#unit-input-logo-val').value ||
-                      document.querySelector('#unit-input-logo-url').value.trim() ||
-                      'assets/images/Logo.jpeg';
-
-      if (!nombre || !descripcion || !url) {
-        this.toast('Por favor complete los campos obligatorios (*)', 'error');
+    fileInput?.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 1.5 * 1024 * 1024) {
+        this.toast('La imagen no debe superar 1.5 MB.', 'error');
         return;
       }
-
-      const payload = {
-        nombre,
-        categoria,
-        descripcion,
-        url: url || '#',
-        logo_img: logoImg
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        this.pendingLogoVal = ev.target.result;
+        if (urlInput) urlInput.value = '';
+        showImage(ev.target.result);
       };
-
-      if (this.editingUnitId) {
-        window.PachecoStore.updateUnidad(this.editingUnitId, payload);
-        this.toast(`Unidad "${nombre}" actualizada`, 'success');
-        this.editingUnitId = null;
-      } else {
-        window.PachecoStore.addUnidad(payload);
-        this.toast(`Unidad "${nombre}" agregada exitosamente`, 'success');
-      }
-
-      form.reset();
-      this.resetUnitImagePreview();
-      document.querySelector('#unit-form-legend').textContent = 'Añadir Nueva Unidad de Negocio';
-      if (cancelBtn) cancelBtn.style.display = 'none';
-      this.refreshAllLists();
+      reader.readAsDataURL(file);
     });
 
-    if (cancelBtn) {
-      cancelBtn.addEventListener('click', () => {
-        form.reset();
-        this.resetUnitImagePreview();
-        this.editingUnitId = null;
-        document.querySelector('#unit-form-legend').textContent = 'Añadir Nueva Unidad de Negocio';
-        cancelBtn.style.display = 'none';
-      });
-    }
+    urlInput?.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        this.pendingLogoVal = val;
+        showImage(val);
+      } else {
+        showDefault();
+      }
+    });
+
+    iconInput?.addEventListener('input', (e) => {
+      const cls = e.target.value.trim() || fallbackIcon;
+      if (previewIcon && !this.pendingLogoVal) {
+        previewIcon.className = cls;
+      }
+    });
+
+    removeBtn?.addEventListener('click', showDefault);
   },
 
-  resetUnitImagePreview() {
-    const previewImg = document.querySelector('#unit-logo-preview-img');
-    const logoValInput = document.querySelector('#unit-input-logo-val');
-    const logoUrlInput = document.querySelector('#unit-input-logo-url');
-    const fileInput = document.querySelector('#unit-input-file');
-    const removeBtn = document.querySelector('#btn-remove-unit-logo');
-
-    if (previewImg) previewImg.src = 'assets/images/Logo.jpeg';
-    if (logoValInput) logoValInput.value = '';
-    if (logoUrlInput) logoUrlInput.value = '';
-    if (fileInput) fileInput.value = '';
-    if (removeBtn) removeBtn.style.display = 'none';
-  },
-
-  editUnit(id) {
-    const db = window.PachecoStore.get();
-    const unit = db.unidades.find(u => u.id === id);
-    if (!unit) return;
-
-    this.editingUnitId = id;
-    document.querySelector('#unit-input-name').value = unit.nombre || '';
-    document.querySelector('#unit-input-category').value = unit.categoria || 'Educacion';
-    document.querySelector('#unit-input-desc').value = unit.descripcion || '';
-    document.querySelector('#unit-input-url').value = unit.url || '';
-
-    // Cargar logotipo en el preview y en los inputs
-    const logoVal = unit.logo_img || 'assets/images/Logo.jpeg';
-    const previewImg = document.querySelector('#unit-logo-preview-img');
-    const logoValInput = document.querySelector('#unit-input-logo-val');
-    const logoUrlInput = document.querySelector('#unit-input-logo-url');
-    const removeBtn = document.querySelector('#btn-remove-unit-logo');
-
-    if (previewImg) previewImg.src = logoVal;
-    if (logoValInput) logoValInput.value = logoVal;
-    if (logoUrlInput) logoUrlInput.value = logoVal.startsWith('data:') ? '' : logoVal;
-    if (removeBtn) {
-      removeBtn.style.display = (logoVal && logoVal !== 'assets/images/Logo.jpeg') ? 'inline-flex' : 'none';
-    }
-
-    document.querySelector('#unit-form-legend').textContent = `Editando: ${unit.nombre}`;
-    const cancelBtn = document.querySelector('#btn-cancel-unit-edit');
-    if (cancelBtn) cancelBtn.style.display = 'inline-block';
-
-    // Scroll suave hacia el formulario
-    document.querySelector('#cms-form-unit').scrollIntoView({ behavior: 'smooth' });
-  },
-
-  deleteUnit(id, nombre) {
-    if (confirm(`¿Confirma eliminar la unidad "${nombre}" del holding corporativo?`)) {
-      window.PachecoStore.deleteUnidad(id);
-      this.toast(`Unidad eliminada: ${nombre}`, 'success');
-      this.refreshAllLists();
-    }
-  },
-
-  // ================= 2. ADMINISTRACIÓN DE ENLACES / SISTEMAS =================
-  renderSystemsAdminList(sistemas = []) {
-    const list = document.querySelector('#cms-systems-list');
-    if (!list) return;
-
-    let items = [...sistemas];
-    if (this.systemFilterQuery) {
-      const q = this.systemFilterQuery;
-      items = items.filter(s =>
-        s.nombre.toLowerCase().includes(q) ||
-        (s.tipo && s.tipo.toLowerCase().includes(q))
-      );
-    }
-
-    if (items.length === 0) {
-      list.innerHTML = '<p class="cms-empty-note" style="text-align: center; padding: 28px; color: var(--text-muted);"><i class="ri-search-eye-line" style="font-size: 1.5rem; display: block; margin-bottom: 6px;"></i>No se encontraron sistemas.</p>';
-      return;
-    }
-
-    list.innerHTML = items.map(s => `
-      <div class="cms-item-card" data-id="${s.id}">
-        <div class="cms-item-info">
-          <div class="cms-item-title-row">
-            <span class="cms-type-pill ${(s.tipo || 'interno').toLowerCase()}">${s.tipo}</span>
-            <strong>${s.nombre}</strong>
-          </div>
-          <span class="cms-item-meta"><a href="${s.url}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary);">${s.url}</a></span>
-        </div>
-        <div class="cms-item-actions">
-          <button type="button" class="cms-btn-icon edit" onclick="Admin.editSystem('${s.id}')" title="Editar Sistema">
-            <i class="ri-edit-line"></i>
-          </button>
-          <button type="button" class="cms-btn-icon delete" onclick="Admin.deleteSystem('${s.id}', '${s.nombre}')" title="Remover">
-            <i class="ri-delete-bin-line"></i>
-          </button>
-        </div>
-      </div>
-    `).join('');
-  },
-
-  bindSystemForm() {
-    const form = document.querySelector('#cms-form-system');
-    const cancelBtn = document.querySelector('#btn-cancel-sys-edit');
-
-    if (!form) return;
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      const nombre = document.querySelector('#sys-input-name').value.trim();
-      const tipo = document.querySelector('#sys-input-type').value;
-      const url = document.querySelector('#sys-input-url').value.trim();
-      const descripcion = document.querySelector('#sys-input-desc').value.trim();
-      const logoImg = document.querySelector('#sys-input-logo-val').value ||
-                      document.querySelector('#sys-input-logo-url').value.trim() ||
-                      null;
-      const customIcon = document.querySelector('#sys-input-icon').value.trim();
+  handleModalSubmit() {
+    if (this.modalMode === 'sistema') {
+      const nombre = document.querySelector('#m-sys-name').value.trim();
+      const tipo = document.querySelector('#m-sys-type').value;
+      const url = document.querySelector('#m-sys-url').value.trim();
+      const descripcion = document.querySelector('#m-sys-desc').value.trim();
+      const customIcon = document.querySelector('#m-sys-icon').value.trim();
+      const logoUrl = document.querySelector('#m-logo-url').value.trim();
+      const logoImg = this.pendingLogoVal || logoUrl || '';
 
       if (!nombre || !url || !descripcion) {
-        this.toast('Por favor complete todos los campos requeridos (*)', 'error');
+        this.toast('Complete los campos obligatorios (*).', 'error');
         return;
       }
 
-      const defaultIcon = tipo === 'M365' ? 'ri-microsoft-fill' : (tipo === 'Externo' ? 'ri-server-line' : 'ri-computer-line');
-
+      const defaultIcon = tipo === 'M365' ? 'ri-microsoft-line' : (tipo === 'Externo' ? 'ri-cloud-line' : 'ri-apps-2-line');
+      const defaultColor = tipo === 'M365' ? '#0078D4' : (tipo === 'Externo' ? '#0284C7' : '#009B8E');
       const payload = {
         nombre,
         tipo,
@@ -504,181 +604,97 @@ const Admin = {
         descripcion,
         icono: customIcon || defaultIcon,
         logo_img: logoImg,
-        color: tipo === 'M365' ? '#0078D4' : (tipo === 'Externo' ? '#24282B' : '#009B8E')
+        color: defaultColor
       };
 
-      if (this.editingSysId) {
-        window.PachecoStore.updateSistema(this.editingSysId, payload);
-        this.toast(`Sistema "${nombre}" actualizado`, 'success');
-        this.editingSysId = null;
+      if (this.editingId) {
+        window.PachecoStore.updateSistema(this.editingId, payload);
+        this.toast(`Sistema "${nombre}" actualizado.`, 'success');
       } else {
         window.PachecoStore.addSistema(payload);
-        this.toast(`Sistema "${nombre}" agregado al hub`, 'success');
+        this.toast(`Sistema "${nombre}" agregado.`, 'success');
+      }
+    } else if (this.modalMode === 'unidad') {
+      const nombre = document.querySelector('#m-unit-name').value.trim();
+      const categoria = document.querySelector('#m-unit-cat').value;
+      const url = document.querySelector('#m-unit-url').value.trim();
+      const descripcion = document.querySelector('#m-unit-desc').value.trim();
+      const logoUrl = document.querySelector('#m-logo-url').value.trim();
+      const logoImg = this.pendingLogoVal || logoUrl || 'assets/images/Logo.jpeg';
+
+      if (!nombre || !url || !descripcion) {
+        this.toast('Complete los campos obligatorios (*).', 'error');
+        return;
       }
 
-      form.reset();
-      this.resetSystemImagePreview();
-      document.querySelector('#sys-form-legend').textContent = 'Añadir Nuevo Acceso Directo';
-      if (cancelBtn) cancelBtn.style.display = 'none';
-      this.refreshAllLists();
-    });
+      const payload = { nombre, categoria, url, descripcion, logo_img: logoImg };
 
-    if (cancelBtn) {
-      cancelBtn.addEventListener('click', () => {
-        form.reset();
-        this.resetSystemImagePreview();
-        this.editingSysId = null;
-        document.querySelector('#sys-form-legend').textContent = 'Añadir Nuevo Acceso Directo';
-        cancelBtn.style.display = 'none';
-      });
+      if (this.editingId) {
+        window.PachecoStore.updateUnidad(this.editingId, payload);
+        this.toast(`Unidad "${nombre}" actualizada.`, 'success');
+      } else {
+        window.PachecoStore.addUnidad(payload);
+        this.toast(`Unidad "${nombre}" agregada.`, 'success');
+      }
     }
+
+    this.closeModal();
+    this.renderAll();
   },
 
-  resetSystemImagePreview() {
-    const previewImg = document.querySelector('#sys-logo-preview-img');
-    const previewIcon = document.querySelector('#sys-logo-preview-icon');
-    const logoValInput = document.querySelector('#sys-input-logo-val');
-    const logoUrlInput = document.querySelector('#sys-input-logo-url');
-    const iconInput = document.querySelector('#sys-input-icon');
-    const fileInput = document.querySelector('#sys-input-file');
-    const removeBtn = document.querySelector('#btn-remove-sys-logo');
-
-    if (previewImg) {
-      previewImg.src = '';
-      previewImg.style.display = 'none';
-    }
-    if (previewIcon) {
-      previewIcon.style.display = 'block';
-      previewIcon.className = 'ri-link-m';
-    }
-    if (logoValInput) logoValInput.value = '';
-    if (logoUrlInput) logoUrlInput.value = '';
-    if (iconInput) iconInput.value = '';
-    if (fileInput) fileInput.value = '';
-    if (removeBtn) removeBtn.style.display = 'none';
-  },
-
-  editSystem(id) {
-    const db = window.PachecoStore.get();
-    const sys = db.sistemas.find(s => s.id === id);
+  deleteSistema(id) {
+    const sys = window.PachecoStore.get().sistemas.find(s => s.id === id);
     if (!sys) return;
-
-    this.editingSysId = id;
-    document.querySelector('#sys-input-name').value = sys.nombre || '';
-    document.querySelector('#sys-input-type').value = sys.tipo || 'Interno';
-    document.querySelector('#sys-input-url').value = sys.url || '';
-    document.querySelector('#sys-input-desc').value = sys.descripcion || '';
-
-    // Cargar logotipo o icono en la vista previa
-    const previewImg = document.querySelector('#sys-logo-preview-img');
-    const previewIcon = document.querySelector('#sys-logo-preview-icon');
-    const logoValInput = document.querySelector('#sys-input-logo-val');
-    const logoUrlInput = document.querySelector('#sys-input-logo-url');
-    const iconInput = document.querySelector('#sys-input-icon');
-    const removeBtn = document.querySelector('#btn-remove-sys-logo');
-
-    if (iconInput) iconInput.value = sys.icono || '';
-
-    if (sys.logo_img) {
-      if (previewImg) {
-        previewImg.src = sys.logo_img;
-        previewImg.style.display = 'block';
-      }
-      if (previewIcon) previewIcon.style.display = 'none';
-      if (logoValInput) logoValInput.value = sys.logo_img;
-      if (logoUrlInput) logoUrlInput.value = sys.logo_img.startsWith('data:') ? '' : sys.logo_img;
-      if (removeBtn) removeBtn.style.display = 'inline-flex';
-    } else {
-      if (previewImg) {
-        previewImg.src = '';
-        previewImg.style.display = 'none';
-      }
-      if (previewIcon) {
-        previewIcon.style.display = 'block';
-        previewIcon.className = sys.icono || 'ri-link-m';
-      }
-      if (logoValInput) logoValInput.value = '';
-      if (logoUrlInput) logoUrlInput.value = '';
-      if (removeBtn) removeBtn.style.display = 'none';
-    }
-
-    document.querySelector('#sys-form-legend').textContent = `Editando: ${sys.nombre}`;
-    const cancelBtn = document.querySelector('#btn-cancel-sys-edit');
-    if (cancelBtn) cancelBtn.style.display = 'inline-block';
-
-    document.querySelector('#cms-form-system').scrollIntoView({ behavior: 'smooth' });
-  },
-
-  deleteSystem(id, nombre) {
-    if (confirm(`¿Remover el acceso a "${nombre}" del hub de sistemas?`)) {
+    if (confirm(`¿Eliminar el acceso "${sys.nombre}" del hub de sistemas?`)) {
       window.PachecoStore.deleteSistema(id);
-      this.toast(`Sistema removido: ${nombre}`, 'success');
-      this.refreshAllLists();
+      this.toast(`Sistema eliminado: ${sys.nombre}`, 'success');
+      this.renderAll();
     }
   },
 
-  // ================= 3. EDICIÓN INSTITUCIONAL (MISIÓN / VISIÓN) =================
-  loadMisionVisionValues() {
-    const db = window.PachecoStore.get();
-    const mInput = document.querySelector('#cms-input-mision');
-    const vInput = document.querySelector('#cms-input-vision');
-
-    if (mInput && db.empresa.mision) mInput.value = db.empresa.mision;
-    if (vInput && db.empresa.vision) vInput.value = db.empresa.vision;
+  deleteUnidad(id) {
+    const unit = window.PachecoStore.get().unidades.find(u => u.id === id);
+    if (!unit) return;
+    if (confirm(`¿Eliminar la unidad "${unit.nombre}" del holding?`)) {
+      window.PachecoStore.deleteUnidad(id);
+      this.toast(`Unidad eliminada: ${unit.nombre}`, 'success');
+      this.renderAll();
+    }
   },
 
-  bindMisionVisionForm() {
-    const form = document.querySelector('#cms-form-institutional');
-    if (!form) return;
+  /* ================= MISIÓN & VISIÓN ================= */
+  loadInstitutionalValues() {
+    const { empresa } = window.PachecoStore.get();
+    const mEl = document.querySelector('#input-mision');
+    const vEl = document.querySelector('#input-vision');
+    if (mEl && empresa?.mision) mEl.value = empresa.mision;
+    if (vEl && empresa?.vision) vEl.value = empresa.vision;
+  },
 
-    form.addEventListener('submit', (e) => {
+  bindInstitutionalForm() {
+    document.querySelector('#form-institucional')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const mision = document.querySelector('#cms-input-mision').value.trim();
-      const vision = document.querySelector('#cms-input-vision').value.trim();
-
+      const mision = document.querySelector('#input-mision').value.trim();
+      const vision = document.querySelector('#input-vision').value.trim();
       window.PachecoStore.updateMisionVision(mision, vision);
-      this.toast('Misión y Visión actualizadas en vivo', 'success');
+      this.toast('Misión y Visión actualizadas.', 'success');
     });
   },
 
-  resetForms() {
-    this.editingUnitId = null;
-    this.editingSysId = null;
-    document.querySelector('#cms-form-unit')?.reset();
-    document.querySelector('#cms-form-system')?.reset();
-    this.resetUnitImagePreview();
-    this.resetSystemImagePreview();
-    const c1 = document.querySelector('#btn-cancel-unit-edit');
-    const c2 = document.querySelector('#btn-cancel-sys-edit');
-    if (c1) c1.style.display = 'none';
-    if (c2) c2.style.display = 'none';
-  },
-
-  /**
-   * Sistema de Toasts no intrusivo
-   */
+  /* ================= TOAST ================= */
   toast(message, type = 'success') {
-    let container = document.querySelector('.cms-toast-container');
-    if (!container) {
-      container = document.createElement('div');
-      container.className = 'cms-toast-container';
-      document.body.appendChild(container);
-    }
+    const container = document.querySelector('#toast-container');
+    if (!container) return;
 
-    const item = document.createElement('div');
-    item.className = `cms-toast ${type}`;
-    item.innerHTML = `
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.innerHTML = `
       <i class="${type === 'success' ? 'ri-checkbox-circle-fill' : 'ri-error-warning-fill'}"></i>
-      <span>${message}</span>
+      <span>${this.escapeHtml(message)}</span>
     `;
-
-    container.appendChild(item);
-
-    setTimeout(() => {
-      item.classList.add('fade-out');
-      setTimeout(() => item.remove(), 250);
-    }, 3200);
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
   }
 };
 
-window.Admin = Admin;
+document.addEventListener('DOMContentLoaded', () => AdminPage.init());

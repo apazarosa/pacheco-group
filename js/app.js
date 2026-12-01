@@ -13,13 +13,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // 3. Renderizar Interfaz Inicial
   window.PachecoRender.all(db);
 
-  // 4. Inicializar Panel de Administración CMS
-  window.Admin.init();
-
-  // 5. Reactividad Pura: cuando el Store cambie (crear, editar, eliminar, reset),
+  // 4. Reactividad Pura: cuando el Store cambie (en esta o en la pestaña de admin.html),
   // se re-renderizan los componentes del DOM instantáneamente sin recargar la página.
   window.addEventListener('pacheco:store-changed', (e) => {
     window.PachecoRender.all(e.detail);
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'GRUPO_PACHECO_DB' && e.newValue) {
+      window.PachecoRender.all(window.PachecoStore.get());
+    }
   });
 
   // 6. Configurar Filtros, Búsqueda y Menú Móvil

@@ -1059,6 +1059,19 @@ button, input, textarea, select {
   justify-content: center;
   font-size: 1.35rem;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.system-icon-box.has-logo {
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  padding: 4px;
+}
+
+.system-icon-box .system-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .system-title {

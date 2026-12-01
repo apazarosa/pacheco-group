@@ -19,7 +19,7 @@ const INITIAL_CORPORATE_DATA = {
     email: "contacto@grupopacheco.bo",
     direccion: "Av. Beni y 3er Anillo Externo, Santa Cruz de la Sierra - Bolivia",
     mision: "Generar cambios en las personas para desarrollar emprendedores socialmente responsables capaces de responder a desafíos emergentes.",
-    vision: "Ser la red de educación universitaria referente a nivel nacional por su formación académica de excelencia basada en la investigación científica y su compromiso con la Internacionalización.",
+    vision: "Ser el grupo empresarial boliviano referente por su excelencia multisectorial, innovación tecnológica, calidad humana e impacto positivo en educación, salud, entretenimiento y desarrollo.",
     valores: [
       { titulo: "Innovación Continua", desc: "Adaptación permanente y adopción de tecnologías transformadoras para la educación y los servicios." },
       { titulo: "Accesibilidad Social", desc: "Democratización real de servicios de alta calidad al alcance de las familias bolivianas." },
@@ -152,7 +152,7 @@ const INITIAL_CORPORATE_DATA = {
         "sector": "Educación",
         "clasificacion": "Institución",
         "descripcion": "Educación regular integral desde nivel inicial hasta bachillerato en Santa Cruz de la Sierra. Enfoque humanista, formación en valores, robótica y desarrollo integral del talento escolar.",
-        "url": "https://cbds.edu.bo",
+        "url": "https://www.colegiodomingosavio.edu.bo/",
         "estado": "Activo",
         "badge": "Institución · Santa Cruz",
         "icono": "ri-book-read-line",
@@ -180,7 +180,7 @@ const INITIAL_CORPORATE_DATA = {
         "sector": "Educación",
         "clasificacion": "Institución con socios",
         "descripcion": "Propuesta educativa escolar bilingüe y de alta calidad pedagógica en Tarija, desarrollada en alianza con socios institucionales y con proyección académica internacional.",
-        "url": "https://www.grupopacheco.bo",
+        "url": "https://britanicotarija.edu.bo/",
         "estado": "Activo",
         "badge": "Institución con socios · Tarija",
         "icono": "ri-global-line",
@@ -243,7 +243,7 @@ const INITIAL_CORPORATE_DATA = {
         "sector": "Educación",
         "clasificacion": "Marca de INDOSA S.R.L.",
         "descripcion": "Unidad técnica operada bajo la personería de INDOSA S.R.L. en Santa Cruz de la Sierra, especializada en programas de capacitación práctica, comercial y oficios de alta demanda.",
-        "url": "https://www.grupopacheco.bo",
+        "url": "https://portal.itds.edu.bo/#/login?next=%2Fhome",
         "estado": "Activo",
         "badge": "Marca de INDOSA S.R.L. · Santa Cruz",
         "icono": "ri-medal-line",
@@ -384,7 +384,7 @@ const INITIAL_CORPORATE_DATA = {
         "sector": "Educación",
         "clasificacion": "Unidad de UPDS",
         "descripcion": "Centro especializado de idiomas de la UPDS. Programas comunicativos y certificaciones internacionales en inglés, portugués y lenguas originarias con oficinas y aulas en las 9 sedes de UPDS.",
-        "url": "https://idiomas.upds.edu.bo",
+        "url": "https://adi.upds.edu.bo/",
         "estado": "Activo",
         "badge": "Unidad de UPDS · 9 Sedes",
         "icono": "ri-translate-2",
@@ -468,7 +468,7 @@ const INITIAL_CORPORATE_DATA = {
         "sector": "Salud",
         "clasificacion": "Clínica",
         "descripcion": "Institución de salud de alta especialidad en Santa Cruz de la Sierra. Centro médico cardiológico, diagnóstico avanzado, laboratorio clínico y atención ambulatoria e internación de calidad accesible.",
-        "url": "https://cardiosalud.com.bo",
+        "url": "https://www.findglocal.com/BO/Santa-Cruz-de-la-Sierra/112102774253543/CardioSalud-Cl%C3%ADnicas-Domingo-Savio",
         "estado": "Activo",
         "badge": "Clínica · Santa Cruz",
         "icono": "ri-heart-pulse-line",
@@ -496,7 +496,7 @@ const INITIAL_CORPORATE_DATA = {
         "sector": "Entretenimiento",
         "clasificacion": "Marca de entretenimiento",
         "descripcion": "El parque recreacional acuático y mecánico de referencia en Bolivia, situado en Warnes (carretera al norte km 11–12, Santa Cruz). Grandes piscinas con olas, toboganes de adrenalina y diversión familiar.",
-        "url": "https://playlandpark.bo",
+        "url": "https://www.playland.bo/",
         "estado": "Activo",
         "badge": "Marca de entretenimiento · Warnes",
         "icono": "ri-riding-line",
@@ -524,7 +524,7 @@ const INITIAL_CORPORATE_DATA = {
         "sector": "Inmobiliario",
         "clasificacion": "Alianza empresarial",
         "descripcion": "Alianza empresarial en el sector de desarrollo inmobiliario, estructuración de proyectos urbanos y gestión de activos habitacionales y comerciales en Santa Cruz de la Sierra.",
-        "url": "https://www.grupopacheco.bo",
+        "url": "https://www.westgateresorts.com/es/",
         "estado": "Activo",
         "badge": "Alianza empresarial · Santa Cruz",
         "icono": "ri-building-line",
@@ -639,6 +639,7 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Sistema de Atención al Colaborador y mesa de ayuda institucional para solicitudes, soporte técnico y requerimientos de TI.",
       "url": "https://ticket.upds.edu.bo/account/login",
       "icono": "ri-customer-service-2-line",
+      "logo_img": "assets/icons/eticket.svg",
       "color": "#1E40AF"
     },
     {
@@ -649,7 +650,8 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Plataforma educativa y campus virtual institucional para distribución de material de estudio, exámenes y foros colaborativos.",
       "url": "https://galileo.upds.edu.bo/Login",
       "icono": "ri-computer-line",
-      "color": "#009B8E"
+      "logo_img": "assets/icons/upds-acad.svg",
+      "color": "#111317"
     },
     {
       "id": "sys-galileo-v2",
@@ -659,7 +661,8 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Segunda versión interactiva del campus virtual institucional con entorno optimizado y recursos didácticos modernos.",
       "url": "https://galileov2.upds.edu.bo/Login",
       "icono": "ri-laptop-line",
-      "color": "#00D1C1"
+      "logo_img": "assets/icons/upds-acad.svg",
+      "color": "#111317"
     },
     {
       "id": "sys-saads-v2",
@@ -669,7 +672,8 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Sistema central de gestión académica y administrativa para registro de calificaciones, kardex estudiantil y control escolar.",
       "url": "https://saadsv2.upds.edu.bo/Login",
       "icono": "ri-apps-2-line",
-      "color": "#1E293B"
+      "logo_img": "assets/icons/upds-acad.svg",
+      "color": "#111317"
     },
     {
       "id": "sys-bi-rectorado",
@@ -679,6 +683,7 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Reportes analíticos, métricas de gestión e indicadores ejecutivos de Rectorado y sedes regionales.",
       "url": "https://app.powerbi.com/groups/f01eaf67-0c33-49f2-bd0e-62be821bb2f5/reports/0058986b-9c15-4234-93fa-230c8e85be9f/116f81e5ecd51809a0ac?experience=power-bi",
       "icono": "ri-bar-chart-box-line",
+      "logo_img": "assets/icons/powerbi.svg",
       "color": "#F59E0B"
     },
     {
@@ -689,16 +694,18 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Cuadro de mando integral, métricas de rendimiento y analítica estratégica para la dirección del holding.",
       "url": "https://app.powerbi.com/groups/f01eaf67-0c33-49f2-bd0e-62be821bb2f5/reports/24ca4945-bb65-4a58-a3b0-37c23b0c68c8/116f81e5ecd51809a0ac?experience=power-bi",
       "icono": "ri-pie-chart-2-line",
+      "logo_img": "assets/icons/powerbi.svg",
       "color": "#D97706"
     },
     {
       "id": "sys-sap-prod",
-      "nombre": "SAP S/4HANA Cloud (Producción)",
+      "nombre": "SAP",
       "tipo": "Externo",
       "categoria": "Sistemas Externos",
       "descripcion": "ERP corporativo en la nube para compras, presupuesto, contabilidad centralizada y tesorería corporativa.",
       "url": "https://adee9omkd.accounts.cloud.sap/saml2/idp/sso/adee9omkd.accounts.ondemand.com",
       "icono": "ri-cloud-line",
+      "logo_img": "assets/icons/sap.svg",
       "color": "#0284C7"
     },
     {
@@ -709,7 +716,8 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Plataforma integral de nóminas, gestión del talento humano y planillas de sueldos de Grupo Pacheco.",
       "url": "https://grupopacheco.salar11.net/ingresar.aspx?ReturnUrl=/",
       "icono": "ri-team-line",
-      "color": "#0F172A"
+      "logo_img": "assets/icons/salar.svg",
+      "color": "#0B1F4D"
     },
     {
       "id": "sys-m365",
@@ -719,6 +727,7 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Suite de productividad y aplicaciones cloud Microsoft 365 para toda la corporación.",
       "url": "https://www.office.com",
       "icono": "ri-microsoft-line",
+      "logo_img": "assets/icons/microsoft365.svg",
       "color": "#D83B01"
     },
     {
@@ -729,6 +738,7 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Correo institucional oficial con calendario corporativo integrado y libreta de direcciones.",
       "url": "https://outlook.office.com",
       "icono": "ri-mail-line",
+      "logo_img": "assets/icons/outlook.svg",
       "color": "#0078D4"
     },
     {
@@ -739,6 +749,7 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Comunicaciones empresariales, reuniones virtuales y canales colaborativos de trabajo.",
       "url": "https://teams.microsoft.com",
       "icono": "ri-video-chat-line",
+      "logo_img": "assets/icons/teams.svg",
       "color": "#5059C9"
     },
     {
@@ -749,6 +760,7 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Almacenamiento seguro en la nube para respaldos, intercambio de archivos y sincronización.",
       "url": "https://onedrive.live.com",
       "icono": "ri-cloud-line",
+      "logo_img": "assets/icons/onedrive.svg",
       "color": "#0078D4"
     },
     {
@@ -759,111 +771,33 @@ const INITIAL_CORPORATE_DATA = {
       "descripcion": "Portal de intranet corporativa, noticias oficiales y repositorio centralizado de documentación.",
       "url": "https://grupopacheco.sharepoint.com",
       "icono": "ri-folders-line",
+      "logo_img": "assets/icons/sharepoint.svg",
       "color": "#038387"
-    },
-    {
-      "id": "sys-tut-saads",
-      "nombre": "Video Tutorial: SAADS V2",
-      "tipo": "Tutoriales",
-      "categoria": "Videos Tutoriales",
-      "descripcion": "Guía audiovisual de procesos operativos, calificaciones y gestión de actas en el Sistema SAADS V2.",
-      "url": "https://saadsv2.upds.edu.bo/Login",
-      "icono": "ri-video-line",
-      "color": "#1E293B"
-    },
-    {
-      "id": "sys-tut-galileo",
-      "nombre": "Video Tutorial: GALILEO",
-      "tipo": "Tutoriales",
-      "categoria": "Videos Tutoriales",
-      "descripcion": "Tutorial instructivo para uso del campus virtual Galileo, foros, tareas y herramientas educativas.",
-      "url": "https://galileov2.upds.edu.bo/Login",
-      "icono": "ri-video-line",
-      "color": "#009B8E"
-    },
-    {
-      "id": "sys-tut-sac",
-      "nombre": "Video Tutorial: Sistema SAC (E-Ticket)",
-      "tipo": "Tutoriales",
-      "categoria": "Videos Tutoriales",
-      "descripcion": "Paso a paso en video para registro, canalización y seguimiento de solicitudes de soporte técnico y servicio al cliente.",
-      "url": "https://ticket.upds.edu.bo/account/login",
-      "icono": "ri-video-line",
-      "color": "#1E40AF"
-    },
-    {
-      "id": "sys-tut-salar",
-      "nombre": "Video Tutorial: Sistema SALAR",
-      "tipo": "Tutoriales",
-      "categoria": "Videos Tutoriales",
-      "descripcion": "Demostración en video de liquidación de planillas, gestión de talento y módulos de recursos humanos en Salar.",
-      "url": "https://grupopacheco.salar11.net/ingresar.aspx?ReturnUrl=/",
-      "icono": "ri-video-line",
-      "color": "#0F172A"
-    },
-    {
-      "id": "sys-tut-sap",
-      "nombre": "Video Tutorial: SAP S/4HANA Cloud",
-      "tipo": "Tutoriales",
-      "categoria": "Videos Tutoriales",
-      "descripcion": "Capacitación en video para gestión financiera, órdenes de compra y control presupuestario en SAP Cloud.",
-      "url": "https://adee9omkd.accounts.cloud.sap/saml2/idp/sso/adee9omkd.accounts.ondemand.com",
-      "icono": "ri-video-line",
-      "color": "#0284C7"
-    },
-    {
-      "id": "sys-tut-powerbi",
-      "nombre": "Video Tutorial: Power BI Analytics",
-      "tipo": "Tutoriales",
-      "categoria": "Videos Tutoriales",
-      "descripcion": "Guía de navegación e interpretación de cuadros de mando y analítica institucional en Power BI.",
-      "url": "https://app.powerbi.com/groups/f01eaf67-0c33-49f2-bd0e-62be821bb2f5/reports/24ca4945-bb65-4a58-a3b0-37c23b0c68c8/116f81e5ecd51809a0ac?experience=power-bi",
-      "icono": "ri-video-line",
-      "color": "#F59E0B"
-    },
-    {
-      "id": "sys-tut-novus",
-      "nombre": "Video Tutorial: Sistema NOVUS",
-      "tipo": "Tutoriales",
-      "categoria": "Videos Tutoriales",
-      "descripcion": "Tutorial instructivo para registro y consulta de trámites académicos y administrativos en Sistema Novus.",
-      "url": "https://novus.upds.edu.bo",
-      "icono": "ri-video-line",
-      "color": "#002B49"
-    },
-    {
-      "id": "sys-tut-odoo",
-      "nombre": "Video Tutorial: Sistema ODOO",
-      "tipo": "Tutoriales",
-      "categoria": "Videos Tutoriales",
-      "descripcion": "Capacitación audiovisual para el manejo de compras, almacenes, inventarios y módulos integrados en Odoo ERP.",
-      "url": "https://odoo.grupopacheco.bo",
-      "icono": "ri-video-line",
-      "color": "#714B67"
     }
   ]
 };
 
 const Store = {
   /**
-   * Inicializa los datos en LocalStorage si no existen o actualiza a versión con plataformas oficiales completas (v4)
+   * Inicializa los datos en LocalStorage si no existen o actualiza a versión 9 (URLs oficiales actualizadas)
    */
   init() {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (!stored) {
-        INITIAL_CORPORATE_DATA.version = 6;
+        INITIAL_CORPORATE_DATA.version = 9;
         this.save(INITIAL_CORPORATE_DATA);
         return INITIAL_CORPORATE_DATA;
       }
       const parsed = JSON.parse(stored);
-      // Migración automática a versión 6 (Sistemas y enlaces oficiales del holding)
-      if (!parsed.version || parsed.version < 6 || !parsed.sistemas || parsed.sistemas.length < 5) {
-        console.log("Actualizando base de datos local a versión 6 (Sistemas y enlaces oficiales del holding)...");
+      // Migración automática a versión 9 (URLs oficiales de unidades y sistemas)
+      if (!parsed.version || parsed.version < 9 || !parsed.sistemas || parsed.sistemas.length < 5) {
+        console.log("Actualizando base de datos local a versión 9 (URLs oficiales actualizadas)...");
+        parsed.unidades = INITIAL_CORPORATE_DATA.unidades;
         parsed.sistemas = INITIAL_CORPORATE_DATA.sistemas;
         parsed.empresa.mision = INITIAL_CORPORATE_DATA.empresa.mision;
         parsed.empresa.vision = INITIAL_CORPORATE_DATA.empresa.vision;
-        parsed.version = 6;
+        parsed.version = 9;
         this.save(parsed);
         return parsed;
       }
@@ -901,30 +835,6 @@ const Store = {
     const clone = JSON.parse(JSON.stringify(INITIAL_CORPORATE_DATA));
     this.save(clone);
     return clone;
-  },
-
-  exportJSON() {
-    const data = this.get();
-    const str = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
-    const a = document.createElement("a");
-    a.setAttribute("href", str);
-    a.setAttribute("download", `grupo-pacheco-backup-${new Date().toISOString().slice(0, 10)}.json`);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  },
-
-  importJSON(jsonString) {
-    try {
-      const parsed = JSON.parse(jsonString);
-      if (parsed.empresa && parsed.unidades && parsed.sistemas) {
-        this.save(parsed);
-        return { success: true };
-      }
-      return { success: false, error: "Estructura JSON no reconocida o incompleta" };
-    } catch (e) {
-      return { success: false, error: "JSON inválido: " + e.message };
-    }
   },
 
   // CRUD Unidades

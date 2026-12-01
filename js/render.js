@@ -236,10 +236,8 @@ const Render = {
 
     let list = [...sistemas];
 
-    // Filtro por tipo: si es 'todos', no incluir 'tutoriales' (los videos tutoriales solo se muestran al seleccionar su propia pestaña)
-    if (filterType === 'todos') {
-      list = list.filter(s => (s.tipo || '').toLowerCase() !== 'tutoriales');
-    } else {
+    // Filtro por tipo de sistema
+    if (filterType !== 'todos') {
       list = list.filter(s => (s.tipo || '').toLowerCase() === filterType.toLowerCase());
     }
 
@@ -276,8 +274,8 @@ const Render = {
     const renderCardHtml = (sys) => `
       <div class="system-card" data-id="${sys.id}" data-url="${sys.url}">
         <div class="system-card-main-row">
-          <div class="system-icon-box" style="background: ${sys.color || 'var(--color-primary)'};">
-            ${sys.logo_img ? `<img src="${sys.logo_img}" alt="${sys.nombre}" style="width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.15));" />` : `<i class="${sys.icono || 'ri-link-m'}"></i>`}
+          <div class="system-icon-box ${sys.logo_img ? 'has-logo' : ''}" style="${sys.logo_img ? '' : `background: ${sys.color || 'var(--color-primary)'};`}">
+            ${sys.logo_img ? `<img src="${sys.logo_img}" alt="${sys.nombre}" class="system-logo-img" />` : `<i class="${sys.icono || 'ri-link-m'}"></i>`}
           </div>
 
           <h4 class="system-title">
