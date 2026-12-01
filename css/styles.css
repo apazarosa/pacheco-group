@@ -390,6 +390,8 @@ button, input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-light);
@@ -1817,6 +1819,10 @@ button, input, textarea, select {
     right: 0;
     background: var(--bg-surface);
     flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    max-height: calc(100vh - var(--header-height));
+    overflow-y: auto;
     padding: var(--spacing-xl);
     box-shadow: var(--shadow-xl);
     border-bottom: 1px solid var(--border-light);
@@ -1829,6 +1835,12 @@ button, input, textarea, select {
     flex-direction: column;
     width: 100%;
     gap: 12px;
+  }
+  .header-actions-group {
+    width: 100%;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
   }
   .mobile-toggle-btn {
     display: block;
@@ -1843,5 +1855,34 @@ button, input, textarea, select {
     flex-direction: column;
     gap: 10px;
     text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 44px 0;
+  }
+  .section-title {
+    font-size: 1.65rem;
+  }
+  .leader-card {
+    grid-template-columns: 1fr;
+  }
+  .leader-visual {
+    max-height: 260px;
+  }
+  .systems-hub-toolbar {
+    padding: 16px;
+    border-radius: var(--radius-lg);
+  }
+  .search-input-field {
+    height: 44px;
+    font-size: 0.88rem;
+    padding: 0 40px 0 42px;
+  }
+  .sys-filter-pill,
+  .unit-filter-btn {
+    padding: 7px 13px;
+    font-size: 0.8rem;
   }
 }

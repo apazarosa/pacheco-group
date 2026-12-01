@@ -901,3 +901,21 @@ textarea.form-control {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 640px) {
+  .admin-topbar {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+  .admin-card {
+    padding: 16px;
+  }
+  .search-field-wrap {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+  .admin-table {
+    min-width: 580px;
+  }
+}
