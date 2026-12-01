@@ -237,6 +237,33 @@ a {
   background: rgba(255, 255, 255, 0.16);
 }
 
+.btn-sidebar-logout {
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  color: #FCA5A5;
+}
+
+.btn-sidebar-logout:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #FFFFFF;
+}
+
+.sidebar-user-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: #CBD5E1;
+  word-break: break-all;
+}
+
+.sidebar-user-box i {
+  font-size: 1.1rem;
+  color: var(--color-accent-mint);
+}
+
 .sidebar-backdrop {
   display: none;
   position: fixed;

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión | Grupo Pacheco - Microsoft 365</title>
+  <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+  <script src="js/auth.js" data-guard="false"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #1B1B1B;
+      background: radial-gradient(circle at 18% 22%, #0d4b63 0%, #062b44 48%, #041d30 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Decoración circular estilo Microsoft Entra ID */
+    .bg-decor {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 340px;
+      height: 260px;
+      pointer-events: none;
+      opacity: 0.22;
+    }
+
+    .login-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      padding: 44px;
+      min-height: 338px;
+    }
+
+    .card-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-brand img {
+      height: 34px;
+      width: auto;
+    }
+
+    .ms-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #5E5E5E;
+    }
+
+    .ms-badge svg { width: 15px; height: 15px; }
+
+    .back-identity {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: #1B1B1B;
+      cursor: pointer;
+      margin-bottom: 10px;
+      padding: 2px 0;
+    }
+
+    .back-identity:hover { text-decoration: underline; }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.75rem;
+      margin-bottom: 14px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #444;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .field-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #666;
+      padding: 8px 0 7px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: #1B1B1B;
+      background: transparent;
+      outline: none;
+      margin-bottom: 4px;
+    }
+
+    .field-input:focus { border-bottom: 2px solid #0067B8; padding-bottom: 6px; }
+    .field-input.has-error { border-bottom-color: #E81123; }
+
+    .error-msg {
+      display: none;
+      font-size: 0.82rem;
+      color: #E81123;
+      margin: 6px 0 4px;
+      line-height: 1.35;
+    }
+
+    .error-msg.visible { display: block; }
+
+    .link-text {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: #0067B8;
+      text-decoration: none;
+      margin-top: 14px;
+      cursor: pointer;
+    }
+
+    .link-text:hover { text-decoration: underline; color: #666; }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      min-width: 108px;
+      padding: 6px 12px;
+      min-height: 32px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: #0067B8; color: #FFFFFF; }
+    .btn-primary:hover { background: #005DA6; }
+    .btn-secondary { background: #CCCCCC; color: #1B1B1B; }
+    .btn-secondary:hover { background: #BBBBBB; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: #1B1B1B;
+      cursor: pointer;
+    }
+
+    .demo-hint {
+      width: 100%;
+      max-width: 440px;
+      margin: 14px auto 0;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 14px 18px;
+      font-size: 0.8rem;
+      color: #1B1B1B;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      border-left: 4px solid #009B8E;
+    }
+
+    .demo-hint strong { color: #153E5C; }
+    .demo-hint code {
+      font-family: Consolas, 'Courier New', monospace;
+      background: #EEF5F4;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 0.8rem;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid #E1E1E1;
+      border-top-color: #0067B8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 26px auto 16px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .center { text-align: center; }
+
+    .login-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: flex-end;
+      gap: 20px;
+      padding: 10px 24px;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .step { display: none; }
+    .step.active { display: block; animation: slideIn 0.25s ease-out; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (max-width: 600px) {
+      body { background: #FFFFFF; }
+      .bg-decor { display: none; }
+      .login-main { align-items: flex-start; padding: 0; }
+      .login-card { box-shadow: none; padding: 28px 24px; max-width: none; }
+      .demo-hint { margin: 0; max-width: none; }
+      .login-footer { background: #F2F2F2; color: #444; }
+    }
+  </style>
+</head>
+<body>
+
+  <svg class="bg-decor" viewBox="0 0 340 260" aria-hidden="true">
+    <circle cx="60" cy="200" r="16" fill="#38BDF8"/>
+    <circle cx="130" cy="160" r="26" fill="#2DD4BF"/>
+    <circle cx="40" cy="130" r="11" fill="#38BDF8"/>
+    <circle cx="190" cy="225" r="18" fill="#0EA5E9"/>
+    <circle cx="110" cy="240" r="32" fill="#14B8A6"/>
+  </svg>
+
+  <main class="login-main">
+    <div style="width: 100%; max-width: 440px;">
+      <div class="login-card">
+        <div class="card-brand">
+          <img src="assets/brand/logo-pacheco.svg" alt="Grupo Pacheco">
+          <span class="ms-badge">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="1" y="1" width="10" height="10" fill="#F25022"/>
+              <rect x="13" y="1" width="10" height="10" fill="#7FBA00"/>
+              <rect x="1" y="13" width="10" height="10" fill="#00A4EF"/>
+              <rect x="13" y="13" width="10" height="10" fill="#FFB900"/>
+            </svg>
+            Microsoft 365
+          </span>
+        </div>
+
+        <!-- PASO 1: CORREO -->
+        <form class="step active" id="step-email" novalidate>
+          <h1>Iniciar sesión</h1>
+          <p class="subtitle">Para continuar al Portal Corporativo Grupo Pacheco</p>
+          <input type="email" id="input-email" class="field-input" autocomplete="username" placeholder="Correo electrónico, teléfono o Skype" aria-label="Correo electrónico">
+          <div class="error-msg" id="error-email"></div>
+          <a class="link-text" id="link-no-access">¿No puede acceder a su cuenta?</a>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Siguiente</button>
+          </div>
+        </form>
+
+        <!-- PASO 2: CONTRASEÑA -->
+        <form class="step" id="step-password" novalidate>
+          <button type="button" class="back-identity" id="btn-back-email">
+            <span aria-hidden="true">←</span>
+            <span id="identity-email">usuario@pacheco-group.com</span>
+          </button>
+          <h1>Escribir contraseña</h1>
+          <input type="password" id="input-password" class="field-input" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña">
+          <div class="error-msg" id="error-password"></div>
+          <a class="link-text" id="link-forgot">¿Olvidó su contraseña?</a>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Iniciar sesión</button>
+          </div>
+        </form>
+
+        <!-- PASO 3: MANTENER SESIÓN -->
+        <div class="step" id="step-stay">
+          <div class="back-identity" style="cursor: default;"><span id="stay-email">usuario@pacheco-group.com</span></div>
+          <h1>¿Quiere mantener la sesión iniciada?</h1>
+          <p class="subtitle">Haga esto para reducir el número de veces que se le solicita que inicie sesión.</p>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chk-dont-show">
+            <span>No volver a mostrar</span>
+          </label>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="btn-stay-no">No</button>
+            <button type="button" class="btn btn-primary" id="btn-stay-yes">Sí</button>
+          </div>
+        </div>
+
+        <!-- PASO 4: REDIRECCIONANDO -->
+        <div class="step center" id="step-loading">
+          <div class="spinner"></div>
+          <h1 style="font-size: 1.2rem;">Iniciando sesión...</h1>
+          <p class="subtitle">Redirigiendo al Portal Corporativo Grupo Pacheco</p>
+        </div>
+      </div>
+
+      <div class="demo-hint" role="note">
+        <span aria-hidden="true">🔐</span>
+        <div>
+          <strong>Credenciales de demostración</strong><br>
+          Usuario: <code>usuario@pacheco-group.com</code><br>
+          Contraseña: <code>usuario123</code>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="login-footer">
+    <span>Términos de uso</span>
+    <span>Privacidad y cookies</span>
+    <span>•••</span>
+  </footer>
+
+  <script>
+    // =========================================================
+    // CREDENCIALES FIJAS DE LA SIMULACIÓN (modificar aquí)
+    // =========================================================
+    const DEMO_USER = 'usuario@pacheco-group.com';
+    const DEMO_PASSWORD = 'usuario123';
+
+    const params = new URLSearchParams(window.location.search);
+    const nextPage = window.PachecoAuth.safeNext(params.get('next'));
+
+    // Si ya existe una sesión activa, entra directo al portal
+    if (window.PachecoAuth.isAuthenticated()) {
+      window.location.replace(nextPage);
+    }
+
+    const steps = ['step-email', 'step-password', 'step-stay', 'step-loading'];
+    const showStep = (id) => {
+      steps.forEach(s => document.getElementById(s).classList.toggle('active', s === id));
+      const focusEl = document.querySelector('#' + id + ' .field-input');
+      if (focusEl) setTimeout(() => focusEl.focus(), 50);
+    };
+
+    const setError = (inputId, errorId, message) => {
+      const input = document.getElementById(inputId);
+      const err = document.getElementById(errorId);
+      input.classList.toggle('has-error', Boolean(message));
+      err.textContent = message || '';
+      err.classList.toggle('visible', Boolean(message));
+    };
+
+    // Valores fijos precargados
+    const emailInput = document.getElementById('input-email');
+    const passwordInput = document.getElementById('input-password');
+    emailInput.value = DEMO_USER;
+    passwordInput.value = DEMO_PASSWORD;
+
+    // PASO 1: Validación de correo
+    document.getElementById('step-email').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim().toLowerCase();
+
+      if (!email) {
+        setError('input-email', 'error-email', 'Escriba una dirección de correo electrónico, un número de teléfono o un nombre de Skype válidos.');
+        return;
+      }
+      if (email !== DEMO_USER) {
+        setError('input-email', 'error-email', 'No encontramos una cuenta con ese nombre de usuario en Grupo Pacheco. Use usuario@pacheco-group.com.');
+        return;
+      }
+
+      setError('input-email', 'error-email', '');
+      document.getElementById('identity-email').textContent = DEMO_USER;
+      document.getElementById('stay-email').textContent = DEMO_USER;
+      showStep('step-password');
+    });
+
+    // PASO 2: Validación de contraseña
+    document.getElementById('step-password').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pass = passwordInput.value;
+
+      if (!pass) {
+        setError('input-password', 'error-password', 'Escriba la contraseña.');
+        return;
+      }
+      if (pass !== DEMO_PASSWORD) {
+        setError('input-password', 'error-password', 'La cuenta o la contraseña es incorrecta. Si no recuerda la contraseña, restablézcala ahora.');
+        return;
+      }
+
+      setError('input-password', 'error-password', '');
+      showStep('step-stay');
+    });
+
+    document.getElementById('btn-back-email').addEventListener('click', () => {
+      setError('input-password', 'error-password', '');
+      showStep('step-email');
+    });
+
+    // PASO 3: Mantener sesión iniciada
+    const finishLogin = (remember) => {
+      window.PachecoAuth.login(DEMO_USER, remember);
+      showStep('step-loading');
+      setTimeout(() => window.location.replace(nextPage), 1100);
+    };
+
+    document.getElementById('btn-stay-yes').addEventListener('click', () => finishLogin(true));
+    document.getElementById('btn-stay-no').addEventListener('click', () => finishLogin(false));
+
+    // Enlaces informativos de la simulación
+    const infoMsg = 'Simulación: contacte al área de TI de Grupo Pacheco para soporte de cuentas Microsoft 365.';
+    document.getElementById('link-no-access').addEventListener('click', () => alert(infoMsg));
+    document.getElementById('link-forgot').addEventListener('click', () => alert(infoMsg));
+  </script>
+</body>
+</html>

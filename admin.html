@@ -6,6 +6,9 @@
   <title>Panel CMS | Grupo Pacheco - Gestión de Contenidos</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
 
+  <!-- Autenticación simulada Microsoft 365: redirige a login.html si no hay sesión -->
+  <script src="js/auth.js"></script>
+
   <!-- Estilos -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/admin.css">
@@ -57,9 +60,16 @@
 
     <div class="admin-sidebar-footer">
       <p class="sidebar-sync-note">Los cambios se reflejan automáticamente en el portal público.</p>
+      <div class="sidebar-user-box">
+        <i class="ri-account-circle-line"></i>
+        <span data-auth-email></span>
+      </div>
       <a href="index.html" class="link-public-web">
         <i class="ri-arrow-left-line"></i> Volver al Portal Público
       </a>
+      <button type="button" class="link-public-web btn-sidebar-logout" data-auth-logout>
+        <i class="ri-logout-box-r-line"></i> Cerrar Sesión
+      </button>
     </div>
   </aside>
 

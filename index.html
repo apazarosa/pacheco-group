@@ -7,6 +7,9 @@
   <meta name="description" content="Grupo Pacheco es el holding corporativo multisectorial detrás de la Universidad Privada Domingo Savio (UPDS), Colegio Británico, Play Land Park y filiales en salud y hospitalidad con presencia en los 9 departamentos de Bolivia.">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
 
+  <!-- Autenticación simulada Microsoft 365: redirige a login.html si no hay sesión -->
+  <script src="js/auth.js"></script>
+
   <!-- Estilos del Sistema -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/styles.css">
@@ -46,6 +49,11 @@
             <i class="ri-settings-4-line"></i>
             <span>Acceso CMS</span>
           </a>
+
+          <!-- Cerrar Sesión (Microsoft 365 simulado) -->
+          <button type="button" class="btn-logout" data-auth-logout aria-label="Cerrar sesión">
+            <i class="ri-logout-box-r-line"></i>
+          </button>
         </div>
       </nav>
 
