@@ -160,7 +160,7 @@ function setupMobileNav() {
         : '<i class="ri-menu-3-line"></i>';
     });
 
-    // Cerrar al pulsar un link
+    // Cerrar al pulsar un link y marcar activo
     navMenu.querySelectorAll('.nav-anchor').forEach(link => {
       link.addEventListener('click', () => {
         navMenu.classList.remove('open');
@@ -169,11 +169,60 @@ function setupMobileNav() {
     });
   }
 
+  // Resaltar enlace activo en el navbar al hacer clic o desplazarse
+  const navLinks = Array.from(document.querySelectorAll('.nav-anchor'));
+  const setActiveNav = (hash) => {
+    navLinks.forEach(link => {
+      link.classList.toggle('active', link.getAttribute('href') === hash);
+    });
+  };
+
+  let scrollLockUntil = 0;
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      const href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        setActiveNav(href);
+        scrollLockUntil = Date.now() + 700;
+      }
+    });
+  });
+
+  const sections = navLinks
+    .map(link => {
+      const href = link.getAttribute('href');
+      return href && href.startsWith('#') ? document.querySelector(href) : null;
+    })
+    .filter(Boolean);
+
+  const updateActiveOnScroll = () => {
+    if (Date.now() < scrollLockUntil || !sections.length) return;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+      setActiveNav('#' + sections[sections.length - 1].id);
+      return;
+    }
+    const offset = window.scrollY + 130;
+    let currentId = sections[0].id;
+    for (const sec of sections) {
+      if (sec.offsetTop <= offset) {
+        currentId = sec.id;
+      }
+    }
+    setActiveNav('#' + currentId);
+  };
+
+  if (window.location.hash && navLinks.some(l => l.getAttribute('href') === window.location.hash)) {
+    setActiveNav(window.location.hash);
+  } else {
+    updateActiveOnScroll();
+  }
+
   window.addEventListener('scroll', () => {
     if (window.scrollY > 30) {
       navbar?.classList.add('scrolled');
     } else {
       navbar?.classList.remove('scrolled');
     }
-  });
+    updateActiveOnScroll();
+  }, { passive: true });
 }

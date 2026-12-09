@@ -341,6 +341,10 @@ button, input, textarea, select {
   color: var(--color-primary);
 }
 
+.nav-anchor.active {
+  font-weight: 700;
+}
+
 .nav-anchor.active::after {
   content: "";
   position: absolute;
