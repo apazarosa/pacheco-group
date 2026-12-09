@@ -82,9 +82,11 @@ const AdminPage = {
 
   applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    const icon = document.querySelector('#admin-theme-icon');
-    if (icon) {
-      icon.className = theme === 'dark' ? 'ri-sun-line' : 'ri-moon-line';
+    const btn = document.querySelector('#admin-theme-toggle');
+    if (btn) {
+      const label = theme === 'dark' ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro';
+      btn.setAttribute('title', label);
+      btn.setAttribute('aria-label', label);
     }
   },
 
@@ -173,12 +175,6 @@ const AdminPage = {
 
   /* ================= RENDERIZADO DE TABLAS ================= */
   renderAll() {
-    const db = window.PachecoStore.get();
-    const sysBadge = document.querySelector('#badge-sistemas');
-    const unitBadge = document.querySelector('#badge-unidades');
-    if (sysBadge) sysBadge.textContent = (db.sistemas || []).length;
-    if (unitBadge) unitBadge.textContent = (db.unidades || []).length;
-
     this.renderSystemsTable();
     this.renderUnitsTable();
     this.loadInstitutionalValues();

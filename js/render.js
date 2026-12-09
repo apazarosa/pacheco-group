@@ -9,6 +9,9 @@ const Render = {
   currentUnitFilter: 'todos',
   currentSystemFilter: 'todos',
   currentSystemSearch: '',
+  currentHistoryIdx: 0,
+  activeMatrixSrv: null,
+  activeMatrixBiz: null,
 
   /**
    * Renderiza todos los bloques de la página
@@ -17,7 +20,10 @@ const Render = {
     if (!db) return;
     this.empresa(db.empresa);
     this.liderazgo(db.liderazgo);
+    this.historia(db.historia);
     this.valores(db.empresa.valores);
+    this.campoJuego(db.empresa.campo_juego);
+    this.organigrama(db.organigrama);
     this.unidades(db.unidades, this.currentUnitFilter);
     this.sistemas(db.sistemas, this.currentSystemFilter, this.currentSystemSearch);
   },
@@ -27,6 +33,9 @@ const Render = {
    */
   empresa(empresa) {
     if (!empresa) return;
+
+    const propEl = document.querySelector('#display-proposito');
+    if (propEl && empresa.proposito) propEl.textContent = empresa.proposito;
 
     // Actualizar Misión y Visión
     const misionEl = document.querySelector('#display-mision');
@@ -71,6 +80,206 @@ const Render = {
         <p class="value-desc">${v.desc}</p>
       </div>
     `).join('');
+  },
+
+  /**
+   * Nuestro Campo de Juego (5 comportamientos clave)
+   */
+  campoJuego(items = []) {
+    const container = document.querySelector('#campo-juego-container');
+    if (!container) return;
+
+    const icons = [
+      'ri-hand-heart-line',
+      'ri-plant-line',
+      'ri-lightbulb-flash-line',
+      'ri-compass-discover-line',
+      'ri-rocket-2-line'
+    ];
+
+    container.innerHTML = items.map((item, idx) => `
+      <div class="campo-card">
+        <div class="campo-card-top">
+          <span class="campo-icon"><i class="${icons[idx % icons.length]}"></i></span>
+          <h4 class="campo-title">${item.titulo}</h4>
+        </div>
+        <div class="campo-lema">${item.lema}</div>
+        <div class="campo-divider"></div>
+        <p class="campo-desc">${item.desc}</p>
+      </div>
+    `).join('');
+  },
+
+  /**
+   * Línea de Tiempo Interactiva: Nuestra Historia (5 etapas)
+   */
+  historia(etapas = []) {
+    const container = document.querySelector('#historia-container');
+    if (!container || etapas.length === 0) return;
+
+    if (this.currentHistoryIdx >= etapas.length) this.currentHistoryIdx = 0;
+    if (this.currentHistoryIdx < 0) this.currentHistoryIdx = etapas.length - 1;
+    const active = etapas[this.currentHistoryIdx];
+
+    container.innerHTML = `
+      <div class="timeline-track" role="tablist">
+        ${etapas.map((et, idx) => `
+          <button type="button" class="timeline-node-btn ${idx === this.currentHistoryIdx ? 'active' : ''}" data-hidx="${idx}">
+            <span class="timeline-node-dot">${idx + 1}</span>
+            <span class="timeline-node-period">${et.periodo}</span>
+            <span class="timeline-node-label">${et.titulo}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="timeline-stage-card">
+        <div class="timeline-stage-head">
+          <h4>${active.titulo}</h4>
+        </div>
+
+        <div class="timeline-plain-text">
+          ${active.hitos.map(h => `<p>${h.texto}</p>`).join('')}
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('.timeline-node-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.currentHistoryIdx = Number(btn.getAttribute('data-hidx')) || 0;
+        this.historia(etapas);
+      });
+    });
+  },
+
+  /**
+   * Organigrama Corporativo Matricial (Macroestructura)
+   */
+  organigrama(org) {
+    const container = document.querySelector('#organigrama-container');
+    if (!container || !org) return;
+
+    const services = org.servicios_corporativos || [];
+    const businesses = org.negocios || [];
+    const hasFilter = Boolean(this.activeMatrixSrv || this.activeMatrixBiz);
+
+    container.innerHTML = `
+      <div class="org-wrapper">
+        <!-- Gobernanza & CEO -->
+        <div class="org-top-tier">
+          <div class="org-gov-chain">
+            ${(org.gobernanza || []).map((g, idx) => `
+              ${idx > 0 ? '<i class="ri-arrow-right-s-line org-gov-arrow"></i>' : ''}
+              <span class="org-gov-pill">${g}</span>
+            `).join('')}
+          </div>
+
+          <div class="org-vertical-connector"></div>
+
+          <div class="org-ceo-row">
+            <div class="org-ceo-card">
+              <img src="${org.ceo?.foto || 'assets/images/Norma Pacheco.jpg'}" alt="${org.ceo?.nombre || 'CEO'}" class="org-ceo-photo" />
+              <div>
+                <h4 class="org-ceo-name">${org.ceo?.nombre || ''}</h4>
+                <span class="org-ceo-role">${org.ceo?.cargo || ''}</span>
+              </div>
+            </div>
+
+            <div class="org-advisory-stack">
+              ${(org.asesorias || []).map(a => `<span class="org-advisory-pill">${a}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de interacción de la Matriz -->
+        <div class="org-matrix-toolbar">
+          <span class="org-matrix-hint">
+            <i class="ri-cursor-line"></i> Haz clic en un Servicio Corporativo o Unidad de Negocio para resaltar su interacción transversal
+          </span>
+          ${hasFilter ? `<button type="button" class="org-reset-btn" id="org-reset-focus">Ver toda la matriz</button>` : ''}
+        </div>
+
+        <!-- Matriz Desktop -->
+        <div class="org-matrix-desktop">
+          <div class="org-matrix-grid" style="grid-template-columns: 200px repeat(${services.length}, minmax(135px, 1fr));">
+            <div class="org-matrix-corner">
+              <span>Negocios ↓</span>
+              <span>Servicios →</span>
+            </div>
+            ${services.map(s => `
+              <button type="button" class="org-srv-node ${this.activeMatrixSrv === s.id ? 'active' : ''}" data-srv="${s.id}">
+                <strong>${s.responsable}</strong>
+                <span>${s.area}</span>
+              </button>
+            `).join('')}
+
+            ${businesses.map(b => `
+              <button type="button" class="org-biz-node ${this.activeMatrixBiz === b.id ? 'active' : ''}" data-biz="${b.id}" style="--biz-color: ${b.color || 'var(--color-primary)'};">
+                <span class="org-biz-tag">Negocio</span>
+                <strong>${b.nombre}</strong>
+                <span class="org-biz-lead">${b.responsable}</span>
+              </button>
+              ${services.map(s => {
+                const lit = !hasFilter || this.activeMatrixSrv === s.id || this.activeMatrixBiz === b.id;
+                return `
+                  <div class="org-matrix-cell" title="${s.area} ↔ Negocio ${b.nombre}">
+                    <span class="org-dot ${lit ? 'lit' : 'dim'}"></span>
+                  </div>
+                `;
+              }).join('')}
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Vista Apilada Móvil / Tablet -->
+        <div class="org-mobile-stack">
+          <div class="org-mobile-group">
+            <h4 class="org-mobile-heading"><i class="ri-customer-service-line"></i> Servicios Corporativos (Centro de Costos)</h4>
+            <div class="org-mobile-cards">
+              ${services.map(s => `
+                <div class="org-mobile-card">
+                  <strong>${s.responsable}</strong>
+                  <span>${s.area}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="org-mobile-group">
+            <h4 class="org-mobile-heading"><i class="ri-building-2-line"></i> Negocios (Centro de Beneficios)</h4>
+            <div class="org-mobile-cards">
+              ${businesses.map(b => `
+                <div class="org-mobile-card biz" style="border-left-color: ${b.color || 'var(--color-primary)'};">
+                  <strong>Negocio ${b.nombre}</strong>
+                  <span>${b.responsable}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('.org-srv-node').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-srv');
+        this.activeMatrixSrv = this.activeMatrixSrv === id ? null : id;
+        this.organigrama(org);
+      });
+    });
+
+    container.querySelectorAll('.org-biz-node').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-biz');
+        this.activeMatrixBiz = this.activeMatrixBiz === id ? null : id;
+        this.organigrama(org);
+      });
+    });
+
+    container.querySelector('#org-reset-focus')?.addEventListener('click', () => {
+      this.activeMatrixSrv = null;
+      this.activeMatrixBiz = null;
+      this.organigrama(org);
+    });
   },
 
   /**

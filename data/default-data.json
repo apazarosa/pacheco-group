@@ -1,6 +1,6 @@
 {
   "empresa": {
-    "nombre": "Grupo Pacheco (Corporación Domingo Savio)",
+    "nombre": "Grupo Pacheco",
     "sigla": "Grupo Pacheco",
     "subtitulo": "Holding Corporativo Multisectorial",
     "sede_central": "Santa Cruz de la Sierra, Bolivia",
@@ -9,29 +9,125 @@
     "telefono_wsp": "+591 78001234",
     "email": "contacto@grupopacheco.bo",
     "direccion": "Av. Beni y 3er Anillo Externo, Santa Cruz de la Sierra - Bolivia",
-    "mision": "Generar cambios en las personas para desarrollar emprendedores socialmente responsables capaces de responder a desafíos emergentes.",
-    "vision": "Ser el grupo empresarial boliviano referente por su excelencia multisectorial, innovación tecnológica, calidad humana e impacto positivo en educación, salud, entretenimiento y desarrollo.",
+    "mision": "Identificamos oportunidades e impulsamos el emprendimiento, la innovación y el talento para desarrollar empresas éticas y sostenibles que ponen a las personas en el centro, fortaleciendo los vínculos que nos unen.",
+    "vision": "Ser la familia empresaria que construye un legado que trasciende generaciones.",
+    "proposito": "Poner el corazón en negocios nobles, inspirar a las personas a crecer y crecer y dejar una huella trascendental en la sociedad.",
     "valores": [
       {
-        "titulo": "Innovación Continua",
-        "desc": "Adaptación permanente y adopción de tecnologías transformadoras para la educación y los servicios."
+        "titulo": "Somos EMPÁTICOS",
+        "desc": "Nos ponemos en el lugar del otro y nos relacionamos para trabajar con mayor sintonía."
       },
       {
-        "titulo": "Accesibilidad Social",
-        "desc": "Democratización real de servicios de alta calidad al alcance de las familias bolivianas."
+        "titulo": "Somos SOLIDARIOS",
+        "desc": "Nos importa el bienestar de los demás. Somos parte de un gran equipo en el cual confiamos y al cual todos podemos contribuir."
       },
       {
-        "titulo": "Calidad Integral",
-        "desc": "Rigor profesional, calidez humana y mejora constante en cada punto de contacto."
+        "titulo": "Somos AGRADECIDOS",
+        "desc": "Reconocemos y valoramos lo que recibimos."
       },
       {
-        "titulo": "Ética Corporativa",
-        "desc": "Transparencia, solvencia moral y gobernanza sólida en todas nuestras operaciones."
+        "titulo": "Somos ÍNTEGROS",
+        "desc": "Cumplimos nuestros compromisos con coherencia y lealtad al Grupo. Tratamos a cada persona con respeto, equidad y humildad, aprendiendo y haciendo siempre lo correcto."
       },
       {
-        "titulo": "Compromiso Regional",
-        "desc": "Desarrollo territorial inclusivo con presencia activa en departamentos estratégicos del país."
+        "titulo": "AMAMOS lo que somos y lo que hacemos",
+        "desc": "Valoramos nuestra historia, nuestra gente. Lo que hacemos nos apasiona y está en nuestro ADN. Sentimos orgullo de lo que construimos."
       }
+    ],
+    "campo_juego": [
+      {
+        "titulo": "COMPROMISO",
+        "lema": "Me hago cargo",
+        "desc": "Asumo la responsabilidad de mis acciones y resultados con sentido de pertenencia hacia el equipo y el Grupo."
+      },
+      {
+        "titulo": "ANTIFRAGILIDAD",
+        "lema": "Transforma la adversidad en crecimiento",
+        "desc": "Transformo la adversidad en crecimiento. Aprendo de las dificultades; evoluciono y me fortalezco."
+      },
+      {
+        "titulo": "MENTALIDAD INNOVADORA",
+        "lema": "Impulso el cambio",
+        "desc": "Cuestiono lo establecido: identifico oportunidades y mejores formas de hacer las cosas."
+      },
+      {
+        "titulo": "PENSAMIENTO ESTRATÉGICO",
+        "lema": "Miro más allá de lo inmediato",
+        "desc": "Entiendo el contexto, busco generar valor y actúo en consecuencia."
+      },
+      {
+        "titulo": "ORIENTACIÓN A LA ACCIÓN",
+        "lema": "Decidido y avanzo",
+        "desc": "Tomo la iniciativa, resuelvo y convierto oportunidades en resultados."
+      }
+    ]
+  },
+  "historia": [
+    {
+      "id": "h-1",
+      "periodo": "1970–1980",
+      "titulo": "Orígenes del fundador y primeros emprendimientos",
+      "hitos": [
+        { "subtitulo": "Infancia y llegada a Santa Cruz", "texto": "Víctor Pacheco Llerena nació en La Paz. Tras acompañar a su padre en un exilio en Perú, a los 15 años se trasladó junto a su familia a Santa Cruz de la Sierra, ciudad donde echó raíces y construyó su carrera empresarial." },
+        { "subtitulo": "Formación en el trabajo y experiencia exterior", "texto": "Trabajó en el Banco Nacional de Bolivia y vivió una etapa en Estados Unidos desempeñando distintos oficios en Nueva York, incluyendo mensajero en Bank of America, lavaplatos, taxista y oficinista." },
+        { "subtitulo": "Primeros negocios en Bolivia", "texto": "De regreso en Santa Cruz incursionó en comercio, servicios y recreación —hamburguesas Tobby, Edicopark, Play Land Park, un bioparque, carpintería y bienes raíces— y dio sus primeros pasos educativos con el Instituto Ñuflo de Chávez." }
+      ]
+    },
+    {
+      "id": "h-2",
+      "periodo": "1988–1999",
+      "titulo": "Nacimiento de la Corporación Educativa Domingo Savio",
+      "hitos": [
+        { "subtitulo": "Fundación del Colegio Domingo Savio (1988)", "texto": "Víctor Pacheco Llerena junto a Alfonso Ríos Gómez fundaron el Colegio Domingo Savio en Santa Cruz, introduciendo un sistema bilingüe con doble escolaridad para fortalecer la vida familiar y la formación extracurricular." },
+        { "subtitulo": "Consolidación corporativa (1994–1999)", "texto": "El éxito escolar impulsó la creación del Instituto Técnico Domingo Savio y la formalización de la Corporación Educativa Domingo Savio en 1994, sumando en 1999 la fundación FUNDESIDS como respaldo institucional y social." }
+      ]
+    },
+    {
+      "id": "h-3",
+      "periodo": "2000–2023",
+      "titulo": "Creación y expansión nacional de la UPDS",
+      "hitos": [
+        { "subtitulo": "Aprobación e inicio de clases (2000–2001)", "texto": "El 15 de septiembre de 2000 se autorizó oficialmente el funcionamiento de la Universidad Privada Domingo Savio (UPDS), iniciando clases el 12 de febrero de 2001 en Santa Cruz de la Sierra." },
+        { "subtitulo": "Cobertura en los nueve departamentos (2007–2023)", "texto": "Desde 2007 la UPDS desplegó un plan de expansión regional hasta inaugurar Cobija en 2023, convirtiéndose en la única red universitaria privada con presencia física en los nueve departamentos de Bolivia." },
+        { "subtitulo": "Modernización e internacionalización", "texto": "El grupo incorporó plataformas empresariales como SAP, lanzó carreras semipresenciales en 2022 y proyectó su modelo en Estados Unidos mediante South Florida International College." }
+      ]
+    },
+    {
+      "id": "h-4",
+      "periodo": "Diversificación",
+      "titulo": "Diversificación empresarial y relevo generacional",
+      "hitos": [
+        { "subtitulo": "Otros sectores económicos", "texto": "Paralelamente al eje educativo, Grupo Pacheco consolidó inversiones en desarrollo inmobiliario y bienes raíces, hotelería y turismo (como hotel y spa en Lomas de Arena, Santa Cruz) y servicios corporativos." },
+        { "subtitulo": "Gestión familiar e institucional", "texto": "Víctor Pacheco integró progresivamente a sus cuatro hijas en la dirección del conglomerado, destacando el liderazgo de MSc. Norma Pacheco Suárez en la vicepresidencia y CEO corporativo para consolidar una gestión institucionalizada." }
+      ]
+    },
+    {
+      "id": "h-5",
+      "periodo": "2024–Presente",
+      "titulo": "Apuesta por el sector salud e innovación",
+      "hitos": [
+        { "subtitulo": "Clínica CardioSalud | Domingo Savio (2024)", "texto": "En noviembre de 2024 se inauguró en Santa Cruz CardioSalud | Domingo Savio, primer paso hacia una red nacional de clínicas de segundo nivel articulando atención médica con campos de práctica profesional." },
+        { "subtitulo": "Reconocimientos e inauguración de INDOSA (2025)", "texto": "En 2025 Víctor Pacheco fue distinguido como 'Empresario del Bicentenario' en los Premios Maya, la UPDS sumó la carrera de Medicina y se inauguró el Instituto Domingo Savio (INDOSA) enfocado en salud, nutrición, contaduría e inteligencia artificial." }
+      ]
+    }
+  ],
+  "organigrama": {
+    "gobernanza": ["Asamblea Familiar", "Consejo Familiar", "Directorio"],
+    "ceo": { "nombre": "MSc. Norma Pacheco Suárez", "cargo": "CEO Corporativo", "foto": "assets/images/Norma Pacheco.jpg" },
+    "asesorias": ["Asesoría Tributaria", "Asesoría Legal"],
+    "servicios_corporativos": [
+      { "id": "srv-aud", "responsable": "Lic. Álex Apaza", "area": "Auditoría Interna y Gobierno Corporativo" },
+      { "id": "srv-fin", "responsable": "Lic. Julio Cesar Echeverria", "area": "Administración y Finanzas" },
+      { "id": "srv-gh", "responsable": "Lic. Rina Machicado", "area": "Gestión Humana" },
+      { "id": "srv-ti", "responsable": "Ing. Celso Baldivieso", "area": "Tecnología y Transformación Digital" },
+      { "id": "srv-mkt", "responsable": "Lic. Ahmed Mustaf...", "area": "Marketing" }
+    ],
+    "negocios": [
+      { "id": "neg-edu", "nombre": "Educación", "responsable": "Ing. Carlos Cuéllar", "color": "#1E3A8A" },
+      { "id": "neg-sal", "nombre": "Salud", "responsable": "Dirección de Salud", "color": "#009B8E" },
+      { "id": "neg-bie", "nombre": "Bienes Raíces", "responsable": "Dirección Inmobiliaria", "color": "#334155" },
+      { "id": "neg-ent", "nombre": "Entretenimiento", "responsable": "Albaro Pacheco", "color": "#EA580C" },
+      { "id": "neg-hot", "nombre": "Hotelería", "responsable": "Natalia Delgado P.", "color": "#B45309" }
     ]
   },
   "cifras": [
@@ -73,7 +169,7 @@
     },
     {
       "id": "lid-2",
-      "nombre": "Ing. Norma Pacheco Suárez",
+      "nombre": "MSc. Norma Pacheco Suárez",
       "cargo": "CEO y Vicepresidenta del Directorio",
       "rol": "Dirección Ejecutiva",
       "resena": "Líder ejecutiva de la modernización corporativa, expansión territorial y gobernanza estratégica del holding. Conduce la transformación digital de la red UPDS, la integración de nuevos ecosistemas de negocio y el fortalecimiento de la sostenibilidad social y financiera de Grupo Pacheco.",
@@ -796,5 +892,5 @@
       "color": "#038387"
     }
   ],
-  "version": 9
+  "version": 14
 }

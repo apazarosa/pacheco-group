@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Grupo Pacheco | Corporación Domingo Savio - Bolivia</title>
+  <title>Grupo Pacheco | Holding Corporativo Multisectorial - Bolivia</title>
   <meta name="description" content="Grupo Pacheco es el holding corporativo multisectorial detrás de la Universidad Privada Domingo Savio (UPDS), Colegio Británico, Play Land Park y filiales en salud y hospitalidad con presencia en los 9 departamentos de Bolivia.">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
 
@@ -30,9 +30,10 @@
       <nav class="main-navigation" id="main-nav-menu">
         <ul class="nav-menu-list">
           <li><a href="#apps" class="nav-anchor">Apps M365</a></li>
-          <li><a href="#sistemas" class="nav-anchor">Sistemas & Intranet</a></li>
+          <li><a href="#sistemas" class="nav-anchor">Sistemas</a></li>
           <li><a href="#quienes-somos" class="nav-anchor">Quiénes Somos</a></li>
-          <li><a href="#unidades" class="nav-anchor">Unidades del Holding</a></li>
+          <li><a href="#organigrama" class="nav-anchor">Organigrama</a></li>
+          <li><a href="#unidades" class="nav-anchor">Unidades</a></li>
         </ul>
 
         <div class="header-actions-group">
@@ -43,17 +44,15 @@
             <span class="theme-toggle-slider"></span>
           </button>
 
-          <!-- Acceso CMS -->
-          <a href="admin.html" class="btn-cms-highlight" title="Abrir Panel Administrativo">
-            <span class="cms-dot-pulse"></span>
-            <i class="ri-settings-4-line"></i>
-            <span>Acceso CMS</span>
-          </a>
-
           <!-- Cerrar Sesión (Microsoft 365 simulado) -->
           <button type="button" class="btn-logout" data-auth-logout aria-label="Cerrar sesión">
             <i class="ri-logout-box-r-line"></i>
           </button>
+
+          <!-- Acceso CMS (discreto en la esquina superior derecha para administradores) -->
+          <a href="admin.html" class="btn-cms-corner" title="Administración CMS (Solo administradores)" aria-label="Administración CMS">
+            <i class="ri-settings-4-line"></i>
+          </a>
         </div>
       </nav>
 
@@ -138,11 +137,11 @@
               <span class="m365-app-name">Forms</span>
             </a>
 
-            <a href="https://adee9omkd.accounts.cloud.sap/saml2/idp/sso/adee9omkd.accounts.ondemand.com" target="_blank" rel="noopener noreferrer" class="m365-app-item" title="SAP S/4HANA Cloud">
+            <a href="https://adee9omkd.accounts.cloud.sap/saml2/idp/sso/adee9omkd.accounts.ondemand.com" target="_blank" rel="noopener noreferrer" class="m365-app-item" title="SAP">
               <div class="m365-app-icon">
                 <img src="assets/icons/sap.svg" alt="SAP" />
               </div>
-              <span class="m365-app-name">SAP ERP</span>
+              <span class="m365-app-name">SAP</span>
             </a>
 
             <a href="https://saadsv2.upds.edu.bo/Login" target="_blank" rel="noopener noreferrer" class="m365-app-item" title="SAADS V2">
@@ -199,13 +198,13 @@
       </div>
     </section>
 
-    <!-- ================= QUIÉNES SOMOS Y LIDERAZGO ================= -->
+    <!-- ================= QUIÉNES SOMOS, HISTORIA Y CULTURA ================= -->
     <section id="quienes-somos" class="section section-alt">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">Liderazgo Inspirador y <span>Visión Ética</span></h2>
+          <h2 class="section-title">Liderazgo, Historia y <span>Cultura Corporativa</span></h2>
           <p class="section-subtitle">
-            Guiados por fundadores y directivos comprometidos con transformar realidades a través de servicios accesibles y de calidad mundial.
+            Nuestra historia, propósito, misión, visión y valores que guían el legado de Grupo Pacheco.
           </p>
         </div>
 
@@ -214,15 +213,36 @@
           <!-- Renderizado dinámicamente desde render.js -->
         </div>
 
-        <!-- Misión y Visión (Editables en vivo desde CMS) -->
-        <div class="mision-vision-grid">
+        <!-- Línea de Tiempo Interactiva: Nuestra Historia -->
+        <div id="historia-corporativa" class="culture-block">
+          <div class="culture-block-header centered">
+            <h3>Nuestra Historia</h3>
+            <p>Más de cuatro décadas de evolución empresarial liderada por Víctor René Pacheco Llerena.</p>
+          </div>
+          <div id="historia-container">
+            <!-- Renderizado dinámicamente desde render.js -->
+          </div>
+        </div>
+
+        <!-- Propósito, Misión y Visión (3 columnas) -->
+        <div id="identidad-corporativa" class="mision-vision-grid identity-3col">
+          <div class="statement-card purpose">
+            <div class="statement-header">
+              <div class="statement-icon"><i class="ri-heart-3-fill"></i></div>
+              <h3>Propósito</h3>
+            </div>
+            <p class="statement-body" id="display-proposito">
+              Poner el corazón en negocios nobles, inspirar a las personas a crecer y crecer y dejar una huella trascendental en la sociedad.
+            </p>
+          </div>
+
           <div class="statement-card">
             <div class="statement-header">
               <div class="statement-icon"><i class="ri-compass-3-fill"></i></div>
               <h3>Misión Corporativa</h3>
             </div>
             <p class="statement-body" id="display-mision">
-              Generar cambios en las personas para desarrollar emprendedores socialmente responsables capaces de responder a desafíos emergentes.
+              Identificamos oportunidades e impulsamos el emprendimiento, la innovación y el talento para desarrollar empresas éticas y sostenibles que ponen a las personas en el centro, fortaleciendo los vínculos que nos unen.
             </p>
           </div>
 
@@ -232,20 +252,52 @@
               <h3>Visión Estratégica</h3>
             </div>
             <p class="statement-body" id="display-vision">
-              Ser el grupo empresarial boliviano referente por su excelencia multisectorial, innovación tecnológica, calidad humana e impacto positivo en educación, salud, entretenimiento y desarrollo.
+              Ser la familia empresaria que construye un legado que trasciende generaciones.
             </p>
           </div>
         </div>
 
         <!-- Valores Corporativos -->
-        <div class="valores-row" id="valores-container">
+        <div class="culture-block">
+          <div class="culture-block-header centered">
+            <h3>Nuestros Valores</h3>
+          </div>
+          <div class="valores-row" id="valores-container">
+            <!-- Renderizado dinámicamente desde render.js -->
+          </div>
+        </div>
+
+        <!-- Nuestro Campo de Juego -->
+        <div class="culture-block">
+          <div class="culture-block-header centered">
+            <h3>Nuestro Campo de Juego</h3>
+            <p>Comportamientos clave que definen cómo trabajamos y generamos resultados en Grupo Pacheco.</p>
+          </div>
+          <div class="campo-juego-grid" id="campo-juego-container">
+            <!-- Renderizado dinámicamente desde render.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ORGANIGRAMA CORPORATIVO (MACROESTRUCTURA) ================= -->
+    <section id="organigrama" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Organigrama <span>Corporativo</span></h2>
+          <p class="section-subtitle">
+            Macroestructura matricial del Holding: gobernanza familiar, servicios corporativos transversales y unidades de negocio.
+          </p>
+        </div>
+
+        <div id="organigrama-container">
           <!-- Renderizado dinámicamente desde render.js -->
         </div>
       </div>
     </section>
 
     <!-- ================= ECOSISTEMA DE UNIDADES DE NEGOCIO ================= -->
-    <section id="unidades" class="section">
+    <section id="unidades" class="section section-alt">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Unidades Estratégicas y <span>Alianzas del Holding</span></h2>
@@ -279,7 +331,7 @@
           <!-- Logo en Footer (versión de alto contraste para fondo oscuro corporativo) -->
           <img src="assets/brand/logo-pacheco-dark.svg" alt="Grupo Pacheco Logo" style="height: 48px; width: auto; margin-bottom: 12px;">
           <p>
-            Corporación Domingo Savio. Holding empresarial líder en educación superior, formación integral, entretenimiento familiar y bienestar en Bolivia.
+            Holding empresarial multisectorial líder en educación, salud, entretenimiento, hotelería y desarrollo inmobiliario en Bolivia.
           </p>
         </div>
 
@@ -296,7 +348,7 @@
         <div>
           <h4 class="footer-heading">Plataformas</h4>
           <ul class="footer-nav-list">
-            <li><a href="https://adee9omkd.accounts.cloud.sap/saml2/idp/sso/adee9omkd.accounts.ondemand.com" target="_blank" rel="noopener noreferrer">SAP S/4HANA Cloud</a></li>
+            <li><a href="https://adee9omkd.accounts.cloud.sap/saml2/idp/sso/adee9omkd.accounts.ondemand.com" target="_blank" rel="noopener noreferrer">SAP</a></li>
             <li><a href="https://grupopacheco.salar11.net/ingresar.aspx?ReturnUrl=/" target="_blank" rel="noopener noreferrer">SALAR - RRHH</a></li>
             <li><a href="https://grupopacheco.sharepoint.com" target="_blank" rel="noopener noreferrer">SharePoint Holding</a></li>
             <li><a href="https://outlook.office.com" target="_blank" rel="noopener noreferrer">Outlook Institucional</a></li>
@@ -307,14 +359,14 @@
           <h4 class="footer-heading">Gobernanza</h4>
           <p style="font-size: 0.85rem; line-height: 1.6; margin-bottom: 10px;">
             Fundador: <strong>Ing. Víctor Pacheco Llerena</strong><br>
-            CEO: <strong>Ing. Norma Pacheco Suárez</strong><br>
+            CEO: <strong>MSc. Norma Pacheco Suárez</strong><br>
             Santa Cruz de la Sierra, Bolivia.
           </p>
         </div>
       </div>
 
       <div class="footer-bottom-bar">
-        <div>&copy; 2026 Grupo Pacheco (Corporación Domingo Savio). Todos los derechos reservados. Bolivia.</div>
+        <div>&copy; 2026 Grupo Pacheco. Todos los derechos reservados. Bolivia.</div>
       </div>
     </div>
   </footer>

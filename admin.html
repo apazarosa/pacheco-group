@@ -39,7 +39,6 @@
           <i class="ri-links-line"></i>
           <span>Sistemas & Intranet</span>
         </span>
-        <span class="nav-count-badge" id="badge-sistemas">0</span>
       </button>
 
       <button type="button" class="admin-nav-item" data-tab="tab-unidades">
@@ -47,7 +46,6 @@
           <i class="ri-building-line"></i>
           <span>Unidades del Holding</span>
         </span>
-        <span class="nav-count-badge" id="badge-unidades">0</span>
       </button>
 
       <button type="button" class="admin-nav-item" data-tab="tab-institucional">
@@ -59,14 +57,10 @@
     </nav>
 
     <div class="admin-sidebar-footer">
-      <p class="sidebar-sync-note">Los cambios se reflejan automáticamente en el portal público.</p>
       <div class="sidebar-user-box">
         <i class="ri-account-circle-line"></i>
         <span data-auth-email></span>
       </div>
-      <a href="index.html" class="link-public-web">
-        <i class="ri-arrow-left-line"></i> Volver al Portal Público
-      </a>
       <button type="button" class="link-public-web btn-sidebar-logout" data-auth-logout>
         <i class="ri-logout-box-r-line"></i> Cerrar Sesión
       </button>
@@ -87,16 +81,14 @@
       </div>
 
       <div class="admin-topbar-actions">
-        <div class="live-badge" title="Sincronizado en tiempo real con LocalStorage">
-          <span>Guardado Automático</span>
-        </div>
-
-        <button type="button" class="theme-toggle-icon-btn" id="admin-theme-toggle" title="Cambiar Modo Claro / Oscuro" aria-label="Cambiar tema">
-          <i class="ri-moon-line" id="admin-theme-icon"></i>
+        <button type="button" class="theme-toggle-btn" id="admin-theme-toggle" aria-label="Cambiar entre modo claro y oscuro" title="Modo Claro / Modo Oscuro">
+          <i class="ri-sun-line icon-sun" title="Modo Claro"></i>
+          <i class="ri-moon-line icon-moon" title="Modo Oscuro"></i>
+          <span class="theme-toggle-slider"></span>
         </button>
 
         <a href="index.html" class="btn btn-outline btn-sm">
-          <i class="ri-external-link-line"></i> <span>Ver Portal</span>
+          <i class="ri-arrow-left-line"></i> <span>Volver al Portal</span>
         </a>
       </div>
     </header>
