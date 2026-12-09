@@ -8,11 +8,11 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
 
   <!-- Autenticación simulada Microsoft 365: redirige a login.html si no hay sesión -->
-  <script src="js/auth.js?v=14"></script>
+  <script src="js/auth.js?v=15"></script>
 
   <!-- Estilos del Sistema -->
-  <link rel="stylesheet" href="css/variables.css?v=14">
-  <link rel="stylesheet" href="css/styles.css?v=14">
+  <link rel="stylesheet" href="css/variables.css?v=15">
+  <link rel="stylesheet" href="css/styles.css?v=15">
 </head>
 <body>
 
@@ -31,6 +31,7 @@
         <ul class="nav-menu-list">
           <li><a href="#apps" class="nav-anchor">Apps M365</a></li>
           <li><a href="#sistemas" class="nav-anchor">Sistemas</a></li>
+          <li><a href="#gestion-humana" class="nav-anchor">Gestión Humana</a></li>
           <li><a href="#quienes-somos" class="nav-anchor">Quiénes Somos</a></li>
           <li><a href="#organigrama" class="nav-anchor">Organigrama</a></li>
           <li><a href="#unidades" class="nav-anchor">Unidades</a></li>
@@ -198,8 +199,24 @@
       </div>
     </section>
 
+    <!-- ================= TERCERA SECCIÓN: GESTIÓN HUMANA ================= -->
+    <section id="gestion-humana" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Gestión <span>Humana</span></h2>
+          <p class="section-subtitle">
+            Consulta tu Manual de Funciones y realiza el seguimiento de tus Objetivos de Desempeño de la gestión.
+          </p>
+        </div>
+
+        <div id="gestion-humana-container">
+          <!-- Renderizado dinámicamente desde render.js -->
+        </div>
+      </div>
+    </section>
+
     <!-- ================= QUIÉNES SOMOS, HISTORIA Y CULTURA ================= -->
-    <section id="quienes-somos" class="section section-alt">
+    <section id="quienes-somos" class="section">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Liderazgo, Historia y <span>Cultura Corporativa</span></h2>
@@ -281,7 +298,7 @@
     </section>
 
     <!-- ================= ORGANIGRAMA CORPORATIVO (MACROESTRUCTURA) ================= -->
-    <section id="organigrama" class="section">
+    <section id="organigrama" class="section section-alt">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Organigrama <span>Corporativo</span></h2>
@@ -297,7 +314,7 @@
     </section>
 
     <!-- ================= ECOSISTEMA DE UNIDADES DE NEGOCIO ================= -->
-    <section id="unidades" class="section section-alt">
+    <section id="unidades" class="section">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Unidades Estratégicas y <span>Alianzas del Holding</span></h2>
@@ -372,8 +389,8 @@
   </footer>
 
   <!-- ================= SCRIPTS DE LA APLICACIÓN ================= -->
-  <script src="js/store.js?v=14"></script>
-  <script src="js/render.js?v=14"></script>
-  <script src="js/app.js?v=14"></script>
+  <script src="js/store.js?v=15"></script>
+  <script src="js/render.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>

@@ -107,6 +107,52 @@ const INITIAL_CORPORATE_DATA = {
     }
   ],
 
+  gestion_humana: {
+    colaborador: {
+      cargo: "Analista Corporativo de Procesos y Sistemas",
+      area: "Tecnología y Transformación Digital",
+      empresa: "Grupo Pacheco — Servicios Corporativos",
+      reporta_a: "Ing. Celso Baldivieso",
+      gestion: "Gestión 2026"
+    },
+    manual_funciones: {
+      proposito_puesto: "Asegurar la continuidad operativa, documentación y mejora continua de los procesos y plataformas digitales que dan soporte transversal a las unidades de negocio de Grupo Pacheco.",
+      funciones: [
+        "Levantar, documentar y mantener actualizados los flujos de procesos y manuales operativos del Holding.",
+        "Brindar soporte funcional de primer y segundo nivel a usuarios de SAP, SALAR y suite Microsoft 365.",
+        "Coordinar con Gestión Humana la actualización periódica de fichas de puesto e instructivos internos.",
+        "Elaborar tableros de seguimiento e indicadores de cumplimiento para la gerencia del área."
+      ],
+      competencias: ["Compromiso", "Antifragilidad", "Mentalidad Innovadora", "Pensamiento Estratégico", "Orientación a la Acción"]
+    },
+    objetivos: [
+      {
+        id: "obj-1",
+        titulo: "Estandarización de Manuales de Funciones del Holding",
+        indicador: "100% de áreas corporativas documentadas y publicadas",
+        peso: 40,
+        avance: 85,
+        estado: "En curso"
+      },
+      {
+        id: "obj-2",
+        titulo: "Adopción del Portal Corporativo Grupo Pacheco",
+        indicador: "Alcanzar al menos 90% de uso activo en unidades del grupo",
+        peso: 35,
+        avance: 70,
+        estado: "En curso"
+      },
+      {
+        id: "obj-3",
+        titulo: "Capacitación interna en herramientas Microsoft 365",
+        indicador: "Ejecutar 4 talleres prácticos anuales para colaboradores",
+        peso: 25,
+        avance: 100,
+        estado: "Cumplido"
+      }
+    ]
+  },
+
   organigrama: {
     gobernanza: ["Asamblea Familiar", "Consejo Familiar", "Directorio"],
     ceo: {
@@ -881,20 +927,20 @@ const INITIAL_CORPORATE_DATA = {
 
 const Store = {
   /**
-   * Inicializa los datos en LocalStorage si no existen o actualiza a versión 14
+   * Inicializa los datos en LocalStorage si no existen o actualiza a versión 15
    */
   init() {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (!stored) {
-        INITIAL_CORPORATE_DATA.version = 14;
+        INITIAL_CORPORATE_DATA.version = 15;
         this.save(INITIAL_CORPORATE_DATA);
         return INITIAL_CORPORATE_DATA;
       }
       const parsed = JSON.parse(stored);
-      // Migración automática a versión 14
-      if (!parsed.version || parsed.version < 14 || !parsed.sistemas || parsed.sistemas.length < 5) {
-        console.log("Actualizando base de datos local a versión 14...");
+      // Migración automática a versión 15
+      if (!parsed.version || parsed.version < 15 || !parsed.sistemas || parsed.sistemas.length < 5) {
+        console.log("Actualizando base de datos local a versión 15...");
         parsed.unidades = INITIAL_CORPORATE_DATA.unidades;
         parsed.sistemas = INITIAL_CORPORATE_DATA.sistemas;
         parsed.liderazgo = INITIAL_CORPORATE_DATA.liderazgo;
@@ -904,9 +950,9 @@ const Store = {
         parsed.empresa.valores = INITIAL_CORPORATE_DATA.empresa.valores;
         parsed.empresa.campo_juego = INITIAL_CORPORATE_DATA.empresa.campo_juego;
         parsed.historia = INITIAL_CORPORATE_DATA.historia;
-        delete parsed.gestion_humana;
+        parsed.gestion_humana = INITIAL_CORPORATE_DATA.gestion_humana;
         parsed.organigrama = INITIAL_CORPORATE_DATA.organigrama;
-        parsed.version = 14;
+        parsed.version = 15;
         this.save(parsed);
         return parsed;
       }

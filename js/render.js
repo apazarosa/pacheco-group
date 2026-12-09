@@ -10,6 +10,7 @@ const Render = {
   currentSystemFilter: 'todos',
   currentSystemSearch: '',
   currentHistoryIdx: 0,
+  currentGhTab: 'manual',
   activeMatrixSrv: null,
   activeMatrixBiz: null,
 
@@ -23,6 +24,7 @@ const Render = {
     this.historia(db.historia);
     this.valores(db.empresa.valores);
     this.campoJuego(db.empresa.campo_juego);
+    this.gestionHumana(db.gestion_humana);
     this.organigrama(db.organigrama);
     this.unidades(db.unidades, this.currentUnitFilter);
     this.sistemas(db.sistemas, this.currentSystemFilter, this.currentSystemSearch);
@@ -147,6 +149,120 @@ const Render = {
       btn.addEventListener('click', () => {
         this.currentHistoryIdx = Number(btn.getAttribute('data-hidx')) || 0;
         this.historia(etapas);
+      });
+    });
+  },
+
+  /**
+   * Sección Gestión Humana: Manual de Funciones & Objetivos de Desempeño
+   */
+  gestionHumana(gh) {
+    const container = document.querySelector('#gestion-humana-container');
+    if (!container || !gh) return;
+
+    const session = window.PachecoAuth ? window.PachecoAuth.getSession() : null;
+    const userEmail = session?.email || 'usuario@pacheco-group.com';
+    const colab = gh.colaborador || {};
+    const manual = gh.manual_funciones || {};
+    const objetivos = gh.objetivos || [];
+
+    const totalPeso = objetivos.reduce((acc, o) => acc + (o.peso || 0), 0) || 100;
+    const avanceGlobal = Math.round(
+      objetivos.reduce((acc, o) => acc + ((o.avance || 0) * (o.peso || 0)), 0) / totalPeso
+    );
+
+    const manualHtml = `
+      <div class="gh-manual-grid">
+        <div class="gh-profile-card">
+          <div class="gh-profile-badge"><i class="ri-user-settings-line"></i> Ficha del Colaborador</div>
+          <h4 class="gh-role-title">${colab.cargo || ''}</h4>
+          <ul class="gh-meta-list">
+            <li><span>Colaborador</span><strong>${userEmail}</strong></li>
+            <li><span>Área</span><strong>${colab.area || ''}</strong></li>
+            <li><span>Empresa</span><strong>${colab.empresa || ''}</strong></li>
+            <li><span>Reporta a</span><strong>${colab.reporta_a || ''}</strong></li>
+            <li><span>Periodo</span><strong>${colab.gestion || ''}</strong></li>
+          </ul>
+        </div>
+
+        <div class="gh-functions-card">
+          <div class="gh-block-section">
+            <h4><i class="ri-focus-2-line"></i> Propósito del Puesto</h4>
+            <p>${manual.proposito_puesto || ''}</p>
+          </div>
+
+          <div class="gh-block-section">
+            <h4><i class="ri-list-check-2"></i> Funciones y Responsabilidades</h4>
+            <ul class="gh-functions-list">
+              ${(manual.funciones || []).map(f => `<li><i class="ri-checkbox-circle-line"></i><span>${f}</span></li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="gh-block-section">
+            <h4><i class="ri-sparkling-line"></i> Competencias del Campo de Juego</h4>
+            <div class="gh-competencies">
+              ${(manual.competencias || []).map(c => `<span class="gh-comp-chip">${c}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const objetivosHtml = `
+      <div class="gh-objectives-wrap">
+        <div class="gh-global-progress-card">
+          <div>
+            <span class="gh-global-label">Seguimiento al Desempeño · ${colab.gestion || 'Gestión Actual'}</span>
+            <h4>Avance Global Ponderado</h4>
+          </div>
+          <div class="gh-global-score">
+            <strong>${avanceGlobal}%</strong>
+            <div class="gh-progress-track">
+              <div class="gh-progress-fill" style="width: ${avanceGlobal}%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gh-objectives-grid">
+          ${objetivos.map(obj => {
+            const done = obj.avance >= 100 || obj.estado === 'Cumplido';
+            return `
+              <article class="gh-objective-card">
+                <div class="gh-obj-top">
+                  <span class="gh-obj-weight">Peso: ${obj.peso}%</span>
+                  <span class="gh-obj-status ${done ? 'done' : 'progress'}">${obj.estado}</span>
+                </div>
+                <h4 class="gh-obj-title">${obj.titulo}</h4>
+                <p class="gh-obj-kpi"><strong>Meta:</strong> ${obj.indicador}</p>
+                <div class="gh-obj-bar-row">
+                  <div class="gh-progress-track">
+                    <div class="gh-progress-fill ${done ? 'done' : ''}" style="width: ${obj.avance}%;"></div>
+                  </div>
+                  <span class="gh-obj-pct">${obj.avance}%</span>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    container.innerHTML = `
+      <div class="gh-tabs-bar">
+        <button type="button" class="gh-tab-btn ${this.currentGhTab === 'manual' ? 'active' : ''}" data-gh="manual">
+          <i class="ri-file-user-line"></i> <span>Mi Manual de Funciones</span>
+        </button>
+        <button type="button" class="gh-tab-btn ${this.currentGhTab === 'objetivos' ? 'active' : ''}" data-gh="objetivos">
+          <i class="ri-bar-chart-grouped-line"></i> <span>Mis Objetivos de Desempeño</span>
+        </button>
+      </div>
+      ${this.currentGhTab === 'manual' ? manualHtml : objetivosHtml}
+    `;
+
+    container.querySelectorAll('.gh-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.currentGhTab = btn.getAttribute('data-gh') || 'manual';
+        this.gestionHumana(gh);
       });
     });
   },
