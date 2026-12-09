@@ -306,14 +306,6 @@ const Render = {
           </div>
         </div>
 
-        <!-- Barra de interacción de la Matriz -->
-        <div class="org-matrix-toolbar">
-          <span class="org-matrix-hint">
-            <i class="ri-cursor-line"></i> Haz clic en un Servicio Corporativo o Unidad de Negocio para resaltar su interacción transversal
-          </span>
-          ${hasFilter ? `<button type="button" class="org-reset-btn" id="org-reset-focus">Ver toda la matriz</button>` : ''}
-        </div>
-
         <!-- Matriz Desktop -->
         <div class="org-matrix-desktop">
           <div class="org-matrix-grid" style="grid-template-columns: 200px repeat(${services.length}, minmax(135px, 1fr));">
@@ -335,7 +327,7 @@ const Render = {
                 <span class="org-biz-lead">${b.responsable}</span>
               </button>
               ${services.map(s => {
-                const lit = !hasFilter || this.activeMatrixSrv === s.id || this.activeMatrixBiz === b.id;
+                const lit = hasFilter && (this.activeMatrixSrv === s.id || this.activeMatrixBiz === b.id);
                 return `
                   <div class="org-matrix-cell" title="${s.area} ↔ Negocio ${b.nombre}">
                     <span class="org-dot ${lit ? 'lit' : 'dim'}"></span>
