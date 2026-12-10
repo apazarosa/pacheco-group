@@ -11,8 +11,6 @@ const Render = {
   currentSystemSearch: '',
   currentHistoryIdx: 0,
   currentGhTab: 'manual',
-  activeMatrixSrv: null,
-  activeMatrixBiz: null,
 
   /**
    * Renderiza todos los bloques de la página
@@ -276,7 +274,6 @@ const Render = {
 
     const services = org.servicios_corporativos || [];
     const businesses = org.negocios || [];
-    const hasFilter = Boolean(this.activeMatrixSrv || this.activeMatrixBiz);
 
     container.innerHTML = `
       <div class="org-wrapper">
@@ -314,26 +311,23 @@ const Render = {
               <span>Servicios →</span>
             </div>
             ${services.map(s => `
-              <button type="button" class="org-srv-node ${this.activeMatrixSrv === s.id ? 'active' : ''}" data-srv="${s.id}">
+              <div class="org-srv-node">
                 <strong>${s.responsable}</strong>
                 <span>${s.area}</span>
-              </button>
+              </div>
             `).join('')}
 
             ${businesses.map(b => `
-              <button type="button" class="org-biz-node ${this.activeMatrixBiz === b.id ? 'active' : ''}" data-biz="${b.id}" style="--biz-color: ${b.color || 'var(--color-primary)'};">
+              <div class="org-biz-node" style="--biz-color: ${b.color || 'var(--color-primary)'};">
                 <span class="org-biz-tag">Negocio</span>
                 <strong>${b.nombre}</strong>
                 <span class="org-biz-lead">${b.responsable}</span>
-              </button>
-              ${services.map(s => {
-                const lit = hasFilter && (this.activeMatrixSrv === s.id || this.activeMatrixBiz === b.id);
-                return `
-                  <div class="org-matrix-cell" title="${s.area} ↔ Negocio ${b.nombre}">
-                    <span class="org-dot ${lit ? 'lit' : 'dim'}"></span>
-                  </div>
-                `;
-              }).join('')}
+              </div>
+              ${services.map(s => `
+                <div class="org-matrix-cell" title="${s.area} ↔ Negocio ${b.nombre}">
+                  <span class="org-dot lit"></span>
+                </div>
+              `).join('')}
             `).join('')}
           </div>
         </div>
@@ -366,28 +360,6 @@ const Render = {
         </div>
       </div>
     `;
-
-    container.querySelectorAll('.org-srv-node').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-srv');
-        this.activeMatrixSrv = this.activeMatrixSrv === id ? null : id;
-        this.organigrama(org);
-      });
-    });
-
-    container.querySelectorAll('.org-biz-node').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-biz');
-        this.activeMatrixBiz = this.activeMatrixBiz === id ? null : id;
-        this.organigrama(org);
-      });
-    });
-
-    container.querySelector('#org-reset-focus')?.addEventListener('click', () => {
-      this.activeMatrixSrv = null;
-      this.activeMatrixBiz = null;
-      this.organigrama(org);
-    });
   },
 
   /**
