@@ -25,10 +25,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 6. Configurar Filtros, Búsqueda y Menú Móvil
+  // 6. Configurar Filtros, Búsqueda, Menú Móvil y Perfil/Modal Gestión Humana
   setupCategoryFilters();
   setupSystemHubInteractivity();
   setupMobileNav();
+  setupProfileAndGhModal();
 });
 
 /**
@@ -225,4 +226,64 @@ function setupMobileNav() {
     }
     updateActiveOnScroll();
   }, { passive: true });
+}
+
+/**
+ * Control del cuadrito desplegable de Perfil y Modal de Gestión Humana
+ */
+function setupProfileAndGhModal() {
+  const wrap = document.querySelector('#profile-menu-wrap');
+  const triggerBtn = document.querySelector('#profile-menu-btn');
+  const popover = document.querySelector('#profile-popover');
+  const openModalBtn = document.querySelector('#open-gh-modal-btn');
+  const modalBackdrop = document.querySelector('#gh-modal-backdrop');
+  const closeModalBtn = document.querySelector('#gh-modal-close');
+
+  const closePopover = () => {
+    popover?.classList.remove('open');
+    triggerBtn?.setAttribute('aria-expanded', 'false');
+  };
+
+  const openModal = () => {
+    closePopover();
+    if (!modalBackdrop) return;
+    modalBackdrop.classList.add('open');
+    modalBackdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeModal = () => {
+    if (!modalBackdrop) return;
+    modalBackdrop.classList.remove('open');
+    modalBackdrop.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  triggerBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = popover?.classList.toggle('open');
+    triggerBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+  });
+
+  popover?.addEventListener('click', (e) => e.stopPropagation());
+
+  openModalBtn?.addEventListener('click', openModal);
+  closeModalBtn?.addEventListener('click', closeModal);
+
+  modalBackdrop?.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) closeModal();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (wrap && !wrap.contains(e.target)) {
+      closePopover();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closePopover();
+      closeModal();
+    }
+  });
 }

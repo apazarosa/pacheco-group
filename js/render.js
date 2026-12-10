@@ -152,17 +152,30 @@ const Render = {
   },
 
   /**
-   * Sección Gestión Humana: Manual de Funciones & Objetivos de Desempeño
+   * Sección Gestión Humana: Popover de Perfil + Modal de Manual de Funciones & Objetivos
    */
   gestionHumana(gh) {
-    const container = document.querySelector('#gestion-humana-container');
-    if (!container || !gh) return;
+    if (!gh) return;
 
     const session = window.PachecoAuth ? window.PachecoAuth.getSession() : null;
+    const userName = gh.colaborador?.nombre || session?.name || 'Usuario Grupo Pacheco';
     const userEmail = session?.email || 'usuario@pacheco-group.com';
     const colab = gh.colaborador || {};
     const manual = gh.manual_funciones || {};
     const objetivos = gh.objetivos || [];
+
+    // Actualizar datos del cuadrito desplegable de Perfil
+    const nameEl = document.querySelector('#profile-name-display');
+    const emailEl = document.querySelector('#profile-email-display');
+    const cargoEl = document.querySelector('#profile-cargo-display');
+    const areaEl = document.querySelector('#profile-area-display');
+    if (nameEl) nameEl.textContent = userName;
+    if (emailEl) emailEl.textContent = userEmail;
+    if (cargoEl) cargoEl.textContent = colab.cargo || '-';
+    if (areaEl) areaEl.textContent = colab.area || '-';
+
+    const container = document.querySelector('#gestion-humana-container');
+    if (!container) return;
 
     const totalPeso = objetivos.reduce((acc, o) => acc + (o.peso || 0), 0) || 100;
     const avanceGlobal = Math.round(
@@ -170,38 +183,17 @@ const Render = {
     );
 
     const manualHtml = `
-      <div class="gh-manual-grid">
-        <div class="gh-profile-card">
-          <div class="gh-profile-badge"><i class="ri-user-settings-line"></i> Ficha del Colaborador</div>
-          <h4 class="gh-role-title">${colab.cargo || ''}</h4>
-          <ul class="gh-meta-list">
-            <li><span>Colaborador</span><strong>${userEmail}</strong></li>
-            <li><span>Área</span><strong>${colab.area || ''}</strong></li>
-            <li><span>Empresa</span><strong>${colab.empresa || ''}</strong></li>
-            <li><span>Reporta a</span><strong>${colab.reporta_a || ''}</strong></li>
-            <li><span>Periodo</span><strong>${colab.gestion || ''}</strong></li>
-          </ul>
+      <div class="gh-functions-card gh-modal-functions">
+        <div class="gh-block-section">
+          <h4><i class="ri-focus-2-line"></i> Propósito del Puesto</h4>
+          <p>${manual.proposito_puesto || ''}</p>
         </div>
 
-        <div class="gh-functions-card">
-          <div class="gh-block-section">
-            <h4><i class="ri-focus-2-line"></i> Propósito del Puesto</h4>
-            <p>${manual.proposito_puesto || ''}</p>
-          </div>
-
-          <div class="gh-block-section">
-            <h4><i class="ri-list-check-2"></i> Funciones y Responsabilidades</h4>
-            <ul class="gh-functions-list">
-              ${(manual.funciones || []).map(f => `<li><i class="ri-checkbox-circle-line"></i><span>${f}</span></li>`).join('')}
-            </ul>
-          </div>
-
-          <div class="gh-block-section">
-            <h4><i class="ri-sparkling-line"></i> Competencias del Campo de Juego</h4>
-            <div class="gh-competencies">
-              ${(manual.competencias || []).map(c => `<span class="gh-comp-chip">${c}</span>`).join('')}
-            </div>
-          </div>
+        <div class="gh-block-section">
+          <h4><i class="ri-list-check-2"></i> Funciones y Responsabilidades</h4>
+          <ul class="gh-functions-list">
+            ${(manual.funciones || []).map(f => `<li><i class="ri-checkbox-circle-line"></i><span>${f}</span></li>`).join('')}
+          </ul>
         </div>
       </div>
     `;

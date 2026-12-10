@@ -8,11 +8,11 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
 
   <!-- Autenticación simulada Microsoft 365: redirige a login.html si no hay sesión -->
-  <script src="js/auth.js?v=19"></script>
+  <script src="js/auth.js?v=20"></script>
 
   <!-- Estilos del Sistema -->
-  <link rel="stylesheet" href="css/variables.css?v=19">
-  <link rel="stylesheet" href="css/styles.css?v=19">
+  <link rel="stylesheet" href="css/variables.css?v=20">
+  <link rel="stylesheet" href="css/styles.css?v=20">
 </head>
 <body>
 
@@ -31,7 +31,6 @@
         <ul class="nav-menu-list">
           <li><a href="#apps" class="nav-anchor">Apps M365</a></li>
           <li><a href="#sistemas" class="nav-anchor">Sistemas</a></li>
-          <li><a href="#gestion-humana" class="nav-anchor">Gestión Humana</a></li>
           <li><a href="#quienes-somos" class="nav-anchor">Quiénes Somos</a></li>
           <li><a href="#organigrama" class="nav-anchor">Organigrama</a></li>
           <li><a href="#unidades" class="nav-anchor">Unidades</a></li>
@@ -45,10 +44,47 @@
             <span class="theme-toggle-slider"></span>
           </button>
 
-          <!-- Cerrar Sesión (Microsoft 365 simulado) -->
-          <button type="button" class="btn-logout" data-auth-logout aria-label="Cerrar sesión">
-            <i class="ri-logout-box-r-line"></i>
-          </button>
+          <!-- Menú de Perfil del Colaborador -->
+          <div class="profile-menu-wrap" id="profile-menu-wrap">
+            <button type="button" class="profile-menu-btn" id="profile-menu-btn" aria-expanded="false" aria-haspopup="true" title="Mi Perfil y Sesión">
+              <span class="profile-avatar-dot">UP</span>
+              <i class="ri-arrow-down-s-line profile-caret"></i>
+            </button>
+
+            <div class="profile-popover" id="profile-popover" role="dialog" aria-label="Ficha del Colaborador">
+              <div class="profile-popover-banner">
+                <div class="profile-popover-header">
+                  <div class="profile-popover-avatar">UP</div>
+                  <div class="profile-popover-identity">
+                    <strong id="profile-name-display">Usuario Grupo Pacheco</strong>
+                    <span class="profile-popover-email" id="profile-email-display" data-auth-email>usuario@pacheco-group.com</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-popover-body">
+                <div class="profile-popover-details">
+                  <div class="profile-detail-box">
+                    <span class="profile-detail-label"><i class="ri-briefcase-4-line"></i> Cargo</span>
+                    <strong id="profile-cargo-display">-</strong>
+                  </div>
+                  <div class="profile-detail-box">
+                    <span class="profile-detail-label"><i class="ri-layout-grid-line"></i> Área</span>
+                    <strong id="profile-area-display">-</strong>
+                  </div>
+                </div>
+
+                <div class="profile-popover-actions">
+                  <button type="button" class="btn-profile-open" id="open-gh-modal-btn">
+                    <i class="ri-file-user-line"></i> Ver Perfil
+                  </button>
+                  <button type="button" class="btn-profile-logout" data-auth-logout>
+                    <i class="ri-logout-box-r-line"></i> Salir
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <!-- Acceso CMS (discreto en la esquina superior derecha para administradores) -->
           <a href="admin.html" class="btn-cms-corner" title="Administración CMS (Solo administradores)" aria-label="Administración CMS">
@@ -199,24 +235,8 @@
       </div>
     </section>
 
-    <!-- ================= TERCERA SECCIÓN: GESTIÓN HUMANA ================= -->
-    <section id="gestion-humana" class="section section-alt">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Gestión <span>Humana</span></h2>
-          <p class="section-subtitle">
-            Consulta tu Manual de Funciones y realiza el seguimiento de tus Objetivos de Desempeño de la gestión.
-          </p>
-        </div>
-
-        <div id="gestion-humana-container">
-          <!-- Renderizado dinámicamente desde render.js -->
-        </div>
-      </div>
-    </section>
-
     <!-- ================= QUIÉNES SOMOS, HISTORIA Y CULTURA ================= -->
-    <section id="quienes-somos" class="section">
+    <section id="quienes-somos" class="section section-alt">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Liderazgo, Historia y <span>Cultura Corporativa</span></h2>
@@ -298,7 +318,7 @@
     </section>
 
     <!-- ================= ORGANIGRAMA CORPORATIVO (MACROESTRUCTURA) ================= -->
-    <section id="organigrama" class="section section-alt">
+    <section id="organigrama" class="section">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Organigrama <span>Corporativo</span></h2>
@@ -314,7 +334,7 @@
     </section>
 
     <!-- ================= ECOSISTEMA DE UNIDADES DE NEGOCIO ================= -->
-    <section id="unidades" class="section">
+    <section id="unidades" class="section section-alt">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Unidades Estratégicas y <span>Alianzas del Holding</span></h2>
@@ -388,9 +408,27 @@
     </div>
   </footer>
 
+  <!-- ================= MODAL DE GESTIÓN HUMANA ================= -->
+  <div class="gh-modal-backdrop" id="gh-modal-backdrop" aria-hidden="true">
+    <div class="gh-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="gh-modal-title">
+      <div class="gh-modal-header">
+        <div>
+          <span class="gh-modal-badge"><i class="ri-user-settings-line"></i> Gestión Humana</span>
+          <h3 id="gh-modal-title">Mi Perfil y Desempeño</h3>
+        </div>
+        <button type="button" class="gh-modal-close" id="gh-modal-close" aria-label="Cerrar modal">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+      <div class="gh-modal-body" id="gestion-humana-container">
+        <!-- Renderizado dinámicamente desde render.js -->
+      </div>
+    </div>
+  </div>
+
   <!-- ================= SCRIPTS DE LA APLICACIÓN ================= -->
-  <script src="js/store.js?v=19"></script>
-  <script src="js/render.js?v=19"></script>
-  <script src="js/app.js?v=19"></script>
+  <script src="js/store.js?v=20"></script>
+  <script src="js/render.js?v=20"></script>
+  <script src="js/app.js?v=20"></script>
 </body>
 </html>
