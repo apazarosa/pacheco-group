@@ -328,52 +328,53 @@ button, input, textarea, select {
 }
 
 .profile-popover-banner {
-  background: linear-gradient(135deg, rgba(0, 155, 142, 0.16), rgba(0, 155, 142, 0.04));
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 12px 14px;
+  background: linear-gradient(135deg, #006f66 0%, #009B8E 60%, #00b8a9 100%);
+  padding: 16px 16px;
+  color: #FFFFFF;
 }
 
 .profile-popover-header {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .profile-popover-avatar {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-primary), #00b8a9);
-  color: var(--text-on-primary);
-  font-size: 0.82rem;
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  color: #FFFFFF;
+  font-size: 0.88rem;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 0 0 2px rgba(0, 155, 142, 0.22);
+  backdrop-filter: blur(4px);
 }
 
 .profile-popover-identity {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
 .profile-popover-identity strong {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: #FFFFFF;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .profile-popover-email {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 500;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.86);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -384,20 +385,40 @@ button, input, textarea, select {
 }
 
 .profile-popover-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
   margin-bottom: 14px;
 }
 
 .profile-detail-box {
-  background: var(--bg-page);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 9px 11px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.profile-detail-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.profile-detail-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
+  min-width: 0;
 }
 
 .profile-detail-label {
@@ -3047,13 +3068,16 @@ button, input, textarea, select {
 }
 
 .profile-theme-row {
-  background: var(--bg-page);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 8px 11px;
+  padding: 10px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+}
+
+.profile-theme-left {
+  display: flex;
+  align-items: center;
   gap: 10px;
 }
 
@@ -3674,7 +3698,7 @@ button, input, textarea, select {
 .value-inline-pill:hover .value-inline-icon,
 .value-inline-pill.open .value-inline-icon {
   background: var(--color-primary);
-  color: #FFFFFF;
+  color: var(--text-on-primary);
 }
 
 .value-inline-pill strong {
@@ -3709,7 +3733,7 @@ button, input, textarea, select {
 
 .value-inline-pill.open .value-inline-toggle {
   background: var(--color-primary);
-  color: #FFFFFF;
+  color: var(--text-on-primary);
   border-color: var(--color-primary);
   transform: rotate(180deg);
 }
@@ -3749,7 +3773,7 @@ button, input, textarea, select {
   border: none;
   font-size: 0.84rem;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--text-on-primary);
   text-decoration: none;
   flex-shrink: 0;
   box-shadow: 0 6px 16px rgba(0, 155, 142, 0.24);
@@ -3763,7 +3787,7 @@ button, input, textarea, select {
 .values-inline-link:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 22px rgba(0, 155, 142, 0.34);
-  color: #FFFFFF;
+  color: var(--text-on-primary);
 }
 
 .values-inline-link:hover .values-link-arrow {
@@ -3849,11 +3873,12 @@ button, input, textarea, select {
     right: 0;
     background: var(--bg-surface);
     flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
+    align-items: stretch;
+    gap: 14px;
     max-height: calc(100vh - var(--header-height));
     overflow-y: auto;
-    padding: var(--spacing-xl);
+    overflow-x: hidden;
+    padding: 16px 20px 22px;
     box-shadow: var(--shadow-xl);
     border-bottom: 1px solid var(--border-light);
     display: none;
@@ -3863,14 +3888,44 @@ button, input, textarea, select {
   }
   .nav-menu-list {
     flex-direction: column;
+    align-items: stretch;
     width: 100%;
-    gap: 12px;
+    gap: 4px;
+  }
+  .nav-anchor {
+    display: block;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+  }
+  .nav-anchor.active {
+    background: var(--color-primary-subtle);
+  }
+  .nav-anchor.active::after {
+    display: none;
   }
   .header-actions-group {
     width: 100%;
     flex-wrap: wrap;
-    padding-top: 12px;
+    justify-content: flex-start;
+    gap: 10px;
+    padding-top: 14px;
     border-top: 1px solid var(--border-light);
+  }
+  .profile-menu-wrap {
+    display: contents;
+  }
+  .profile-popover {
+    position: static;
+    display: none;
+    flex: 1 0 100%;
+    width: 100%;
+    margin-top: 6px;
+    transform: none;
+    box-shadow: none;
+  }
+  .profile-popover.open {
+    display: block;
+    transform: none;
   }
   .mobile-toggle-btn {
     display: block;
@@ -3933,5 +3988,19 @@ button, input, textarea, select {
   .unit-filter-btn {
     padding: 7px 13px;
     font-size: 0.8rem;
+  }
+  .m365-apps-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .doc-mgmt-integrated.doc-mgmt-full .doc-mgmt-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .gh-modal-header,
+  .gh-modal-body {
+    padding: 14px 16px;
+  }
+  .values-inline-bar {
+    padding: 16px;
   }
 }

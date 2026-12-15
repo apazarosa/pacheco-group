@@ -8,11 +8,11 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
 
   <!-- Autenticación simulada Microsoft 365: redirige a login.html si no hay sesión -->
-  <script src="js/auth.js?v=22"></script>
+  <script src="js/auth.js?v=23"></script>
 
   <!-- Estilos del Sistema -->
-  <link rel="stylesheet" href="css/variables.css?v=22">
-  <link rel="stylesheet" href="css/styles.css?v=22">
+  <link rel="stylesheet" href="css/variables.css?v=23">
+  <link rel="stylesheet" href="css/styles.css?v=23">
 </head>
 <body>
 
@@ -65,15 +65,24 @@
               <div class="profile-popover-body">
                 <div class="profile-popover-details">
                   <div class="profile-detail-box">
-                    <span class="profile-detail-label"><i class="ri-briefcase-4-line"></i> Cargo</span>
-                    <strong id="profile-cargo-display">-</strong>
+                    <div class="profile-detail-icon"><i class="ri-briefcase-4-line"></i></div>
+                    <div class="profile-detail-text">
+                      <span class="profile-detail-label">Cargo</span>
+                      <strong id="profile-cargo-display">-</strong>
+                    </div>
                   </div>
                   <div class="profile-detail-box">
-                    <span class="profile-detail-label"><i class="ri-layout-grid-line"></i> Área</span>
-                    <strong id="profile-area-display">-</strong>
+                    <div class="profile-detail-icon"><i class="ri-layout-grid-line"></i></div>
+                    <div class="profile-detail-text">
+                      <span class="profile-detail-label">Área</span>
+                      <strong id="profile-area-display">-</strong>
+                    </div>
                   </div>
                   <div class="profile-theme-row">
-                    <span class="profile-detail-label"><i class="ri-contrast-2-line"></i> Modo oscuro</span>
+                    <div class="profile-theme-left">
+                      <div class="profile-detail-icon"><i class="ri-contrast-2-line"></i></div>
+                      <span class="profile-detail-label">Modo oscuro</span>
+                    </div>
                     <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Cambiar entre modo claro y oscuro" title="Modo Claro / Modo Oscuro">
                       <i class="ri-sun-line icon-sun" title="Modo Claro"></i>
                       <i class="ri-moon-line icon-moon" title="Modo Oscuro"></i>
@@ -278,8 +287,8 @@
   </div>
 
   <!-- ================= SCRIPTS DE LA APLICACIÓN ================= -->
-  <script src="js/store.js?v=22"></script>
-  <script src="js/render.js?v=22"></script>
-  <script src="js/app.js?v=22"></script>
+  <script src="js/store.js?v=23"></script>
+  <script src="js/render.js?v=23"></script>
+  <script src="js/app.js?v=23"></script>
 </body>
 </html>
