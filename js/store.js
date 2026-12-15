@@ -162,18 +162,19 @@ const INITIAL_CORPORATE_DATA = {
     },
     asesorias: ["Asesoría Tributaria", "Asesoría Legal"],
     servicios_corporativos: [
-      { id: "srv-aud", responsable: "Lic. Álex Apaza", area: "Auditoría Interna y Gobierno Corporativo" },
-      { id: "srv-fin", responsable: "Lic. Julio Cesar Echeverria", area: "Administración y Finanzas" },
-      { id: "srv-gh", responsable: "Lic. Rina Machicado", area: "Gestión Humana" },
-      { id: "srv-ti", responsable: "Ing. Celso Baldivieso", area: "Tecnología y Transformación Digital" },
-      { id: "srv-mkt", responsable: "Lic. Ahmed Mustaf...", area: "Marketing" }
+      { id: "srv-aud", responsable: "Lic. Álex Apaza", area: "Auditoría Interna y Gobierno Corporativo", foto: "assets/images/org/alex-apaza.png" },
+      { id: "srv-fin", responsable: "Lic. Julio Cesar Echeverría", area: "Administración y Finanzas", foto: "assets/images/org/julio-echeverria.png" },
+      { id: "srv-gh", responsable: "Lic. Rina Machicado", area: "Gestión Humana", foto: "assets/images/org/rina-machicado.png" },
+      { id: "srv-ti", responsable: "Ing. Celso Baldivieso", area: "Tecnología y Transformación Digital", foto: "assets/images/org/celso-baldivieso.png" },
+      { id: "srv-mkt", responsable: "Lic. Ahmed Mustafá", area: "Marketing", foto: "assets/images/org/ahmed-mustafa.png" },
+      { id: "srv-est", responsable: "Lic. Erika Gutierrez", area: "Estrategia y Proyectos", foto: "assets/images/org/erika-gutierrez.png" }
     ],
     negocios: [
-      { id: "neg-edu", nombre: "Educación", responsable: "Ing. Carlos Cuéllar", color: "#1E3A8A" },
-      { id: "neg-sal", nombre: "Salud", responsable: "Dirección de Salud", color: "#009B8E" },
-      { id: "neg-bie", nombre: "Bienes Raíces", responsable: "Dirección Inmobiliaria", color: "#334155" },
-      { id: "neg-ent", nombre: "Entretenimiento", responsable: "Albaro Pacheco", color: "#EA580C" },
-      { id: "neg-hot", nombre: "Hotelería", responsable: "Natalia Delgado P.", color: "#B45309" }
+      { id: "neg-edu", nombre: "Educación", responsable: "Ing. Carlos Cuéllar", color: "#1E3A8A", foto: "assets/images/org/carlos-cuellar.png", siguiente: "Unidades Educativas (UPDS, Colegio Domingo Savio, Británico Tarija, ITDS, INDOSA, SFIC, EIAG, ADI)" },
+      { id: "neg-sal", nombre: "Salud", responsable: "Dirección de Salud", color: "#009B8E", icono: "ri-heart-pulse-line", siguiente: "Red de Clínicas y Centros Médicos (Clínica CardioSalud – Domingo Savio)" },
+      { id: "neg-bie", nombre: "Bienes Raíces", responsable: "Dirección Inmobiliaria", color: "#334155", icono: "ri-home-4-line", siguiente: "Proyectos Inmobiliarios y Alianzas Patrimoniales (Westgate)" },
+      { id: "neg-ent", nombre: "Entretenimiento", responsable: "Albaro Pacheco", color: "#EA580C", foto: "assets/images/org/albaro-pacheco.png", siguiente: "Parques Temáticos y Recreación Familiar (Play Land Park)" },
+      { id: "neg-hot", nombre: "Hotelería", responsable: "Natalia Delgado P.", color: "#B45309", icono: "ri-hotel-line", siguiente: "Operación Hotelera, Turismo y Hospitalidad" }
     ]
   },
 
@@ -1002,20 +1003,20 @@ const INITIAL_CORPORATE_DATA = {
 
 const Store = {
   /**
-   * Inicializa los datos en LocalStorage si no existen o actualiza a versión 17
+   * Inicializa los datos en LocalStorage si no existen o actualiza a versión 19
    */
   init() {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (!stored) {
-        INITIAL_CORPORATE_DATA.version = 17;
+        INITIAL_CORPORATE_DATA.version = 19;
         this.save(INITIAL_CORPORATE_DATA);
         return INITIAL_CORPORATE_DATA;
       }
       const parsed = JSON.parse(stored);
-      // Migración automática a versión 17
-      if (!parsed.version || parsed.version < 17 || !parsed.sistemas || parsed.sistemas.length < 5) {
-        console.log("Actualizando base de datos local a versión 17...");
+      // Migración automática a versión 19
+      if (!parsed.version || parsed.version < 19 || !parsed.sistemas || parsed.sistemas.length < 5) {
+        console.log("Actualizando base de datos local a versión 19...");
         parsed.unidades = INITIAL_CORPORATE_DATA.unidades;
         parsed.sistemas = INITIAL_CORPORATE_DATA.sistemas;
         parsed.liderazgo = INITIAL_CORPORATE_DATA.liderazgo;
@@ -1031,7 +1032,7 @@ const Store = {
         if (!parsed.novedades) parsed.novedades = INITIAL_CORPORATE_DATA.novedades;
         if (!parsed.cumpleanos) parsed.cumpleanos = INITIAL_CORPORATE_DATA.cumpleanos;
         if (!parsed.responsables) parsed.responsables = INITIAL_CORPORATE_DATA.responsables;
-        parsed.version = 17;
+        parsed.version = 19;
         this.save(parsed);
         return parsed;
       }

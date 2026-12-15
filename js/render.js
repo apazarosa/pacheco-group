@@ -506,55 +506,108 @@ const Render = {
 
     const services = org.servicios_corporativos || [];
     const businesses = org.negocios || [];
+    const gov = org.gobernanza || [];
+
+    // Mapa jerárquico de cada sección del organigrama
+    const hierarchyMap = {
+      'gov-0': { titulo: gov[0] || 'Asamblea Familiar', subtitulo: 'Órgano Supremo de Gobernanza Familiar', superior: 'Nivel máximo del Holding', siguiente: gov[1] || 'Consejo Familiar' },
+      'gov-1': { titulo: gov[1] || 'Consejo Familiar', subtitulo: 'Gobernanza y Continuidad Familiar', superior: gov[0] || 'Asamblea Familiar', siguiente: gov[2] || 'Directorio' },
+      'gov-2': { titulo: gov[2] || 'Directorio', subtitulo: 'Dirección Estratégica del Holding', superior: gov[1] || 'Consejo Familiar', siguiente: `${org.ceo?.nombre || 'CEO Corporativo'} (${org.ceo?.cargo || 'CEO'})` },
+      'ceo': {
+        titulo: org.ceo?.nombre || 'MSc. Norma Pacheco Suárez',
+        subtitulo: org.ceo?.cargo || 'CEO Corporativo',
+        superior: gov[2] || 'Directorio',
+        siguiente: 'Asesorías (Tributaria y Legal), 6 Servicios Corporativos y 5 Unidades de Negocio'
+      },
+      'adv-0': { titulo: (org.asesorias || [])[0] || 'Asesoría Tributaria', subtitulo: 'Staff de Asesoría Especializada', superior: `${org.ceo?.nombre || 'CEO Corporativo'}`, siguiente: 'Soporte normativo y fiscal transversal a Servicios y Negocios' },
+      'adv-1': { titulo: (org.asesorias || [])[1] || 'Asesoría Legal', subtitulo: 'Staff de Asesoría Jurídica', superior: `${org.ceo?.nombre || 'CEO Corporativo'}`, siguiente: 'Respaldo legal y societario transversal a Servicios y Negocios' }
+    };
+
+    services.forEach(s => {
+      hierarchyMap[s.id] = {
+        titulo: s.area,
+        subtitulo: `${s.responsable} · Servicio Corporativo (Centro de Costos)`,
+        superior: `${org.ceo?.nombre || 'CEO Corporativo'}`,
+        siguiente: `Soporte transversal a los 5 Negocios (${businesses.map(b => b.nombre).join(', ')})`
+      };
+    });
+
+    businesses.forEach(b => {
+      hierarchyMap[b.id] = {
+        titulo: `Negocio ${b.nombre}`,
+        subtitulo: `${b.responsable} · Centro de Beneficios`,
+        superior: `${org.ceo?.nombre || 'CEO Corporativo'}`,
+        siguiente: b.siguiente || `Unidades operativas y gerencias de ${b.nombre}`
+      };
+    });
+
+    const renderAvatar = (item, fallbackIcon = 'ri-user-line', bg = 'var(--color-primary)') => {
+      if (item.foto) {
+        return `<img src="${item.foto}" alt="${item.responsable || item.nombre}" class="org-node-avatar" />`;
+      }
+      return `<span class="org-node-icon" style="background: ${bg};"><i class="${item.icono || fallbackIcon}"></i></span>`;
+    };
 
     container.innerHTML = `
       <div class="org-wrapper">
         <!-- Gobernanza & CEO -->
         <div class="org-top-tier">
           <div class="org-gov-chain">
-            ${(org.gobernanza || []).map((g, idx) => `
-              ${idx > 0 ? '<i class="ri-arrow-right-s-line org-gov-arrow"></i>' : ''}
-              <span class="org-gov-pill">${g}</span>
+            ${gov.map((g, idx) => `
+              ${idx > 0 ? '<span class="org-gov-line"></span>' : ''}
+              <button type="button" class="org-gov-pill org-clickable" data-org-node="gov-${idx}">${g}</button>
             `).join('')}
           </div>
 
           <div class="org-vertical-connector"></div>
 
           <div class="org-ceo-row">
-            <div class="org-ceo-card">
+            <button type="button" class="org-ceo-card org-clickable" data-org-node="ceo">
               <img src="${org.ceo?.foto || 'assets/images/Norma Pacheco.jpg'}" alt="${org.ceo?.nombre || 'CEO'}" class="org-ceo-photo" />
-              <div>
+              <div style="text-align: left;">
                 <h4 class="org-ceo-name">${org.ceo?.nombre || ''}</h4>
                 <span class="org-ceo-role">${org.ceo?.cargo || ''}</span>
               </div>
-            </div>
+            </button>
 
             <div class="org-advisory-stack">
-              ${(org.asesorias || []).map(a => `<span class="org-advisory-pill">${a}</span>`).join('')}
+              ${(org.asesorias || []).map((a, idx) => `<button type="button" class="org-advisory-pill org-clickable" data-org-node="adv-${idx}">${a}</button>`).join('')}
             </div>
+          </div>
+        </div>
+
+        <!-- Visor Jerárquico Interactivo -->
+        <div class="org-hierarchy-banner" id="org-hierarchy-banner">
+          <div class="org-hierarchy-hint">
+            <i class="ri-node-tree"></i>
+            <span>Haz clic en cualquier sección del organigrama para ver a quién reporta y cuál es su siguiente nivel jerárquico.</span>
           </div>
         </div>
 
         <!-- Matriz Desktop -->
         <div class="org-matrix-desktop">
-          <div class="org-matrix-grid" style="grid-template-columns: 200px repeat(${services.length}, minmax(135px, 1fr));">
+          <div class="org-matrix-grid" style="grid-template-columns: 220px repeat(${services.length}, minmax(140px, 1fr));">
             <div class="org-matrix-corner">
               <span>Negocios ↓</span>
               <span>Servicios →</span>
             </div>
             ${services.map(s => `
-              <div class="org-srv-node">
+              <button type="button" class="org-srv-node org-clickable" data-org-node="${s.id}">
+                ${renderAvatar(s)}
                 <strong>${s.responsable}</strong>
                 <span>${s.area}</span>
-              </div>
+              </button>
             `).join('')}
 
             ${businesses.map(b => `
-              <div class="org-biz-node" style="--biz-color: ${b.color || 'var(--color-primary)'};">
-                <span class="org-biz-tag">Negocio</span>
-                <strong>${b.nombre}</strong>
-                <span class="org-biz-lead">${b.responsable}</span>
-              </div>
+              <button type="button" class="org-biz-node org-clickable" data-org-node="${b.id}" style="--biz-color: ${b.color || 'var(--color-primary)'};">
+                ${renderAvatar(b, 'ri-building-2-line', b.color || 'var(--color-primary)')}
+                <div class="org-biz-text">
+                  <span class="org-biz-tag">Negocio</span>
+                  <strong>${b.nombre}</strong>
+                  <span class="org-biz-lead">${b.responsable}</span>
+                </div>
+              </button>
               ${services.map(s => `
                 <div class="org-matrix-cell" title="${s.area} ↔ Negocio ${b.nombre}">
                   <span class="org-dot lit"></span>
@@ -570,10 +623,13 @@ const Render = {
             <h4 class="org-mobile-heading"><i class="ri-customer-service-line"></i> Servicios Corporativos (Centro de Costos)</h4>
             <div class="org-mobile-cards">
               ${services.map(s => `
-                <div class="org-mobile-card">
-                  <strong>${s.responsable}</strong>
-                  <span>${s.area}</span>
-                </div>
+                <button type="button" class="org-mobile-card org-clickable" data-org-node="${s.id}">
+                  ${renderAvatar(s)}
+                  <div class="org-mobile-card-text">
+                    <strong>${s.responsable}</strong>
+                    <span>${s.area}</span>
+                  </div>
+                </button>
               `).join('')}
             </div>
           </div>
@@ -582,16 +638,61 @@ const Render = {
             <h4 class="org-mobile-heading"><i class="ri-building-2-line"></i> Negocios (Centro de Beneficios)</h4>
             <div class="org-mobile-cards">
               ${businesses.map(b => `
-                <div class="org-mobile-card biz" style="border-left-color: ${b.color || 'var(--color-primary)'};">
-                  <strong>Negocio ${b.nombre}</strong>
-                  <span>${b.responsable}</span>
-                </div>
+                <button type="button" class="org-mobile-card biz org-clickable" data-org-node="${b.id}" style="border-left-color: ${b.color || 'var(--color-primary)'};">
+                  ${renderAvatar(b, 'ri-building-2-line', b.color || 'var(--color-primary)')}
+                  <div class="org-mobile-card-text">
+                    <strong>Negocio ${b.nombre}</strong>
+                    <span>${b.responsable}</span>
+                  </div>
+                </button>
               `).join('')}
             </div>
           </div>
         </div>
       </div>
     `;
+
+    const bannerEl = container.querySelector('#org-hierarchy-banner');
+    const selectNode = (nodeId) => {
+      container.querySelectorAll('.org-clickable').forEach(el => {
+        el.classList.toggle('org-selected', el.getAttribute('data-org-node') === nodeId);
+      });
+      const info = hierarchyMap[nodeId];
+      if (!bannerEl || !info) return;
+      bannerEl.innerHTML = `
+        <div class="org-hierarchy-active">
+          <div class="org-h-step">
+            <span class="org-h-label"><i class="ri-arrow-up-line"></i> Reporta / Depende de</span>
+            <strong>${info.superior}</strong>
+          </div>
+          <i class="ri-arrow-right-line org-h-arrow"></i>
+          <div class="org-h-step current">
+            <span class="org-h-label"><i class="ri-focus-3-line"></i> Sección seleccionada</span>
+            <strong>${info.titulo}</strong>
+            <small>${info.subtitulo}</small>
+          </div>
+          <i class="ri-arrow-right-line org-h-arrow"></i>
+          <div class="org-h-step next">
+            <span class="org-h-label"><i class="ri-arrow-down-line"></i> Siguiente jerárquicamente</span>
+            <strong>${info.siguiente}</strong>
+          </div>
+          <button type="button" class="org-h-clear" id="org-h-clear" title="Limpiar selección"><i class="ri-close-line"></i></button>
+        </div>
+      `;
+      bannerEl.querySelector('#org-h-clear')?.addEventListener('click', () => {
+        container.querySelectorAll('.org-clickable').forEach(el => el.classList.remove('org-selected'));
+        bannerEl.innerHTML = `
+          <div class="org-hierarchy-hint">
+            <i class="ri-node-tree"></i>
+            <span>Haz clic en cualquier sección del organigrama para ver a quién reporta y cuál es su siguiente nivel jerárquico.</span>
+          </div>
+        `;
+      });
+    };
+
+    container.querySelectorAll('.org-clickable').forEach(btn => {
+      btn.addEventListener('click', () => selectNode(btn.getAttribute('data-org-node')));
+    });
   },
 
   /**
