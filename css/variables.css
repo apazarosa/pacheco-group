@@ -61,7 +61,7 @@
 
   /* Tipografía */
   --font-family-sans: 'Montserrat', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-family-heading: 'Montserrat', 'Segoe UI', sans-serif;
+  --font-family-heading: 'Poppins', 'Montserrat', 'Segoe UI', sans-serif;
   --font-family-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* Espaciado */

@@ -18,6 +18,9 @@ const Render = {
   all(db) {
     if (!db) return;
     this.empresa(db.empresa);
+    this.gestionDocumental(db.gestion_documental);
+    this.novedades(db.novedades, db.cumpleanos);
+    this.valoresStrip(db.empresa?.valores);
     this.liderazgo(db.liderazgo);
     this.historia(db.historia);
     this.valores(db.empresa.valores);
@@ -26,6 +29,243 @@ const Render = {
     this.organigrama(db.organigrama);
     this.unidades(db.unidades, this.currentUnitFilter);
     this.sistemas(db.sistemas, this.currentSystemFilter, this.currentSystemSearch);
+  },
+
+  /**
+   * Enlace único a Gestión Documental (SharePoint)
+   */
+  gestionDocumental(gd) {
+    if (!gd) return;
+    const link = document.querySelector('#gestion-documental-link');
+    const title = document.querySelector('#gestion-documental-title');
+    const sub = document.querySelector('#gestion-documental-sub');
+    if (link && gd.url) link.setAttribute('href', gd.url);
+    if (title && gd.titulo) title.textContent = gd.titulo;
+    if (sub && gd.subtitulo) sub.textContent = gd.subtitulo;
+  },
+
+  /**
+   * Franja fina de Valores en el inicio
+   */
+  valoresStrip(valores = []) {
+    const container = document.querySelector('#valores-strip-container');
+    if (!container || !valores.length) return;
+    const ICONS = [
+      'ri-empathize-line',
+      'ri-hand-heart-line',
+      'ri-sparkling-2-line',
+      'ri-shield-check-line',
+      'ri-heart-3-line'
+    ];
+    container.innerHTML = valores.map((v, idx) => `
+      <div class="value-inline-pill" data-val-idx="${idx}">
+        <div class="value-inline-top">
+          <div class="value-inline-icon">
+            <i class="${ICONS[idx % ICONS.length]}"></i>
+          </div>
+          <strong>${v.titulo}</strong>
+          <button type="button" class="value-inline-toggle" aria-label="Ver detalle de ${v.titulo}" title="Ver detalle">
+            <i class="ri-arrow-down-s-line"></i>
+          </button>
+        </div>
+        <div class="value-inline-desc-wrap">
+          <p class="value-inline-desc">${v.desc || ''}</p>
+        </div>
+      </div>
+    `).join('');
+
+    container.querySelectorAll('.value-inline-pill').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.value-inline-desc-wrap')) return;
+        const isOpen = card.classList.contains('open');
+        container.querySelectorAll('.value-inline-pill.open').forEach(c => c.classList.remove('open'));
+        if (!isOpen) card.classList.add('open');
+      });
+    });
+  },
+
+  /**
+   * Opción 3 Híbrida:
+   * - Campana + Panel deslizable para Comunicados (en todas las páginas)
+   * - Cintilla fina para el Comunicado Destacado (en index.html)
+   * - Barra lateral derecha para Agenda Institucional y Cumpleaños sin año (en index.html)
+   */
+  novedades(nov, cumples = []) {
+    if (!nov) return;
+
+    const comunicados = nov.comunicados || [];
+    const destacado = comunicados.find(c => c.destacado) || comunicados[0];
+    const mostrarAgenda = nov.mostrar_agenda !== false && (nov.agenda || []).length > 0;
+
+    // 1. Contador de la Campana
+    const bellBadge = document.querySelector('#bell-count-badge');
+    const sig = comunicados.map(c => c.id).join(',');
+    if (bellBadge) {
+      bellBadge.dataset.sig = sig;
+      const seenSig = sessionStorage.getItem('pacheco_seen_com_sig');
+      if (comunicados.length > 0 && seenSig !== sig) {
+        bellBadge.textContent = String(comunicados.length);
+        bellBadge.style.display = 'inline-flex';
+      } else {
+        bellBadge.style.display = 'none';
+      }
+    }
+
+    // 2. Lista de Comunicados dentro del Panel Deslizable (Campana)
+    const drawerList = document.querySelector('#com-drawer-list');
+    if (drawerList) {
+      drawerList.innerHTML = comunicados.length ? comunicados.map(c => {
+        const isFeat = destacado && c.id === destacado.id;
+        return `
+          <article class="com-drawer-card ${isFeat ? 'featured' : ''}" data-com-id="${c.id}">
+            <div class="com-drawer-card-top">
+              <span class="com-drawer-tag ${isFeat ? 'featured' : ''}">
+                ${isFeat ? `DESTACADO · ${(c.ambito || 'Grupo').toUpperCase()}` : (c.ambito || 'Grupo')}
+              </span>
+              <span class="com-drawer-date">${c.fecha || ''}</span>
+            </div>
+            <h4>${c.titulo}</h4>
+            <p>${c.resumen || ''}</p>
+            <div class="com-drawer-meta">
+              <span>${c.area || 'Comunicación corporativa'}</span>
+              <span class="com-drawer-more">Leer detalle <i class="ri-arrow-right-s-line"></i></span>
+            </div>
+          </article>
+        `;
+      }).join('') : '<p class="cumples-empty">No hay comunicados publicados actualmente.</p>';
+
+      drawerList.querySelectorAll('[data-com-id]').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-com-id');
+          const item = comunicados.find(c => c.id === id);
+          if (item) this.openComunicadoModal(item);
+        });
+      });
+    }
+
+    // 3. Barra Lateral Derecha: Agenda Institucional + Cumpleaños (sin año)
+    const sideContainer = document.querySelector('#sidebar-agenda-cumples');
+    if (!sideContainer) return;
+
+    const MONTHS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const activeBirthdays = (cumples || [])
+      .filter(c => c.activo !== false && c.dia && c.mes)
+      .map(c => {
+        let bDate = new Date(now.getFullYear(), c.mes - 1, c.dia);
+        let diff = Math.round((bDate - todayStart) / 86400000);
+        if (diff < 0) {
+          bDate = new Date(now.getFullYear() + 1, c.mes - 1, c.dia);
+          diff = Math.round((bDate - todayStart) / 86400000);
+        }
+        const initials = (c.nombre || 'GP')
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(w => w[0].toUpperCase())
+          .join('');
+        const dayStr = String(c.dia).padStart(2, '0') + ' ' + (MONTHS[c.mes - 1] || '');
+        return { ...c, diff, initials, dayStr };
+      })
+      .sort((a, b) => a.diff - b.diff);
+
+    const hoyList = activeBirthdays.filter(c => c.diff === 0);
+    const semanaList = activeBirthdays.filter(c => c.diff >= 1 && c.diff <= 7);
+    const proximosList = (!hoyList.length && !semanaList.length) ? activeBirthdays.slice(0, 4) : [];
+    const secondaryList = semanaList.length ? semanaList : proximosList;
+    const secondaryLabel = semanaList.length ? 'Esta semana' : (proximosList.length ? 'Próximos' : '');
+
+    sideContainer.innerHTML = `
+      ${mostrarAgenda ? `
+        <div class="novedades-side-card">
+          <div class="novedades-side-header-row">
+            <h4><span class="side-dot"></span> Agenda Institucional</h4>
+            <span class="side-header-sub">Próximos</span>
+          </div>
+          <div class="agenda-list">
+            ${(nov.agenda || []).map(ev => `
+              <div class="agenda-item box">
+                <div class="agenda-date-box">
+                  <strong>${ev.dia}</strong>
+                  <span>${ev.mes}</span>
+                </div>
+                <div class="agenda-item-info">
+                  <strong>${ev.titulo}</strong>
+                  <span>${[ev.hora, ev.lugar, ev.area].filter(Boolean).join(' · ')}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="novedades-side-card">
+        <div class="novedades-side-header-row">
+          <h4><i class="ri-cake-2-line" style="color: var(--color-primary);"></i> Cumpleaños</h4>
+          ${secondaryLabel ? `<span class="side-header-sub accent">${secondaryLabel}</span>` : ''}
+        </div>
+
+        <div class="cumples-groups">
+          ${hoyList.map(c => `
+            <div class="cumple-today-card">
+              <div class="cumple-avatar today-solid">${c.initials}</div>
+              <div class="cumple-info">
+                <div class="cumple-today-top">
+                  <strong>${c.nombre}</strong>
+                  <span class="cumple-today-pill">¡Hoy!</span>
+                </div>
+                <span>${c.cargo} · ${c.empresa}</span>
+              </div>
+            </div>
+          `).join('')}
+
+          ${secondaryList.length ? `
+            <div class="cumples-group">
+              ${secondaryList.map(c => `
+                <div class="cumple-row">
+                  <div class="cumple-avatar">${c.initials}</div>
+                  <div class="cumple-info">
+                    <strong>${c.nombre}</strong>
+                    <span>${c.cargo} · ${c.empresa}</span>
+                  </div>
+                  <span class="cumple-date">${c.dayStr}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${!hoyList.length && !secondaryList.length ? `
+            <p class="cumples-empty">No hay cumpleaños registrados para esta semana.</p>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  },
+
+  openComunicadoModal(item) {
+    const backdrop = document.querySelector('#comunicado-modal-backdrop');
+    const badge = document.querySelector('#com-modal-badge');
+    const title = document.querySelector('#com-modal-title');
+    const body = document.querySelector('#com-modal-body');
+    if (!backdrop || !item) return;
+
+    if (badge) badge.innerHTML = `<i class="ri-megaphone-line"></i> ${item.ambito || 'Grupo'} · ${item.fecha || ''}`;
+    if (title) title.textContent = item.titulo || '';
+    if (body) {
+      body.innerHTML = `
+        <div class="com-modal-meta">
+          <span><i class="ri-building-4-line"></i> ${item.area || 'Comunicación Corporativa'}</span>
+          <span><i class="ri-calendar-event-line"></i> ${item.fecha || ''}</span>
+        </div>
+        <p class="com-modal-lead">${item.resumen || ''}</p>
+        ${item.contenido ? `<p class="com-modal-text">${item.contenido}</p>` : ''}
+      `;
+    }
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
   },
 
   /**
@@ -498,9 +738,8 @@ const Render = {
   getSystemsColCount() {
     const w = window.innerWidth;
     if (w < 640) return 1;
-    if (w < 1000) return 2;
-    if (w < 1300) return 3;
-    return 4;
+    if (w < 1100) return 2;
+    return 3;
   },
 
   /**

@@ -13,9 +13,21 @@ const TAB_META = {
     title: 'Unidades del Holding',
     subtitle: 'Gestiona las empresas, colegios, clínicas y alianzas estratégicas del grupo.'
   },
+  'tab-novedades': {
+    title: 'Novedades & Agenda',
+    subtitle: 'Publica comunicados del Grupo y gestiona los próximos eventos institucionales.'
+  },
+  'tab-cumpleanos': {
+    title: 'Cumpleaños',
+    subtitle: 'Carga individual o masiva (CSV) sin año para el bloque semanal.'
+  },
+  'tab-responsables': {
+    title: 'Responsables de Actualización',
+    subtitle: 'Asigna titular, suplente y fecha de revisión por cada sección.'
+  },
   'tab-institucional': {
-    title: 'Misión & Visión',
-    subtitle: 'Actualiza los textos institucionales mostrados en Quiénes Somos.'
+    title: 'Identidad & Gestión Documental',
+    subtitle: 'Actualiza Misión, Visión y el enlace oficial de Gestión Documental.'
   }
 };
 
@@ -171,12 +183,20 @@ const AdminPage = {
 
     document.querySelector('#btn-new-sistema')?.addEventListener('click', () => this.openModal('sistema', null));
     document.querySelector('#btn-new-unidad')?.addEventListener('click', () => this.openModal('unidad', null));
+    document.querySelector('#btn-new-comunicado')?.addEventListener('click', () => this.openModal('comunicado', null));
+    document.querySelector('#btn-new-agenda')?.addEventListener('click', () => this.openModal('agenda', null));
+    document.querySelector('#btn-new-cumpleano')?.addEventListener('click', () => this.openModal('cumpleano', null));
+    document.querySelector('#btn-csv-cumpleanos')?.addEventListener('click', () => this.openModal('csv-cumpleanos', null));
+    document.querySelector('#btn-new-responsable')?.addEventListener('click', () => this.openModal('responsable', null));
   },
 
   /* ================= RENDERIZADO DE TABLAS ================= */
   renderAll() {
     this.renderSystemsTable();
     this.renderUnitsTable();
+    this.renderNovedadesTab();
+    this.renderCumpleanosTab();
+    this.renderResponsablesTab();
     this.loadInstitutionalValues();
   },
 
@@ -341,6 +361,10 @@ const AdminPage = {
     });
   },
 
+  openResponsableModal(id) {
+    this.openModal('responsable', id);
+  },
+
   openModal(mode, id) {
     this.modalMode = mode;
     this.editingId = id;
@@ -349,7 +373,11 @@ const AdminPage = {
     const item = id
       ? (mode === 'sistema'
           ? db.sistemas.find(s => s.id === id)
-          : db.unidades.find(u => u.id === id))
+          : mode === 'unidad'
+            ? db.unidades.find(u => u.id === id)
+            : mode === 'responsable'
+              ? (db.responsables || []).find(r => r.id === id)
+              : null)
       : null;
 
     this.pendingLogoVal = item?.logo_img || '';
@@ -363,11 +391,146 @@ const AdminPage = {
       subtitleEl.textContent = 'Configura el acceso que aparecerá en el Hub de Sistemas.';
       formEl.innerHTML = this.buildSystemFormHtml(item);
       this.bindMediaControls('sistema', item?.icono || 'ri-link-m');
-    } else {
+    } else if (mode === 'unidad') {
       titleEl.textContent = item ? `Editar: ${item.nombre}` : 'Nueva Unidad del Holding';
       subtitleEl.textContent = 'Configura la empresa o institución del catálogo corporativo.';
       formEl.innerHTML = this.buildUnitFormHtml(item);
       this.bindMediaControls('unidad');
+    } else if (mode === 'comunicado') {
+      titleEl.textContent = 'Nuevo Comunicado del Grupo';
+      subtitleEl.textContent = 'Se mostrará en la sección Novedades del Grupo.';
+      formEl.innerHTML = `
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="m-com-ambito">Ámbito *</label>
+            <input type="text" id="m-com-ambito" class="form-control" required value="Grupo" placeholder="Grupo, Educación, Salud...">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="m-com-fecha">Fecha *</label>
+            <input type="text" id="m-com-fecha" class="form-control" required value="${new Date().toLocaleDateString('es-BO')}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-com-titulo">Título *</label>
+          <input type="text" id="m-com-titulo" class="form-control" required placeholder="Ej. Calendario de cierre de gestión">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-com-area">Área Emisora *</label>
+          <input type="text" id="m-com-area" class="form-control" required value="Comunicación corporativa">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-com-resumen">Resumen *</label>
+          <textarea id="m-com-resumen" class="form-control" rows="3" required placeholder="Texto breve del comunicado..."></textarea>
+        </div>
+        <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="m-com-destacado"> Fijar como comunicado principal destacado
+        </label>
+      `;
+    } else if (mode === 'agenda') {
+      titleEl.textContent = 'Nuevo Evento de Agenda';
+      subtitleEl.textContent = 'Próximo evento institucional con fecha, lugar y área.';
+      formEl.innerHTML = `
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="m-ag-dia">Día (2 dígitos) *</label>
+            <input type="text" id="m-ag-dia" class="form-control" required placeholder="19" maxlength="2">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="m-ag-mes">Mes (3 letras) *</label>
+            <input type="text" id="m-ag-mes" class="form-control" required value="DIC" maxlength="3">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-ag-titulo">Título del Evento *</label>
+          <input type="text" id="m-ag-titulo" class="form-control" required placeholder="Ej. Reunión general del Grupo">
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="m-ag-hora">Hora</label>
+            <input type="text" id="m-ag-hora" class="form-control" placeholder="10:00">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="m-ag-lugar">Lugar *</label>
+            <input type="text" id="m-ag-lugar" class="form-control" required placeholder="Teams / Sala de capacitación">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-ag-area">Área Organizadora *</label>
+          <input type="text" id="m-ag-area" class="form-control" required placeholder="Gestión Humana / Sistemas">
+        </div>
+      `;
+    } else if (mode === 'cumpleano') {
+      titleEl.textContent = 'Nuevo Cumpleaños';
+      subtitleEl.textContent = 'Solo día y mes (sin año), nombre, cargo y empresa.';
+      formEl.innerHTML = `
+        <div class="form-group">
+          <label class="form-label" for="m-cum-nombre">Nombre Completo *</label>
+          <input type="text" id="m-cum-nombre" class="form-control" required placeholder="Ej. María Fernanda Rojas">
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="m-cum-cargo">Cargo *</label>
+            <input type="text" id="m-cum-cargo" class="form-control" required placeholder="Directora Académica">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="m-cum-empresa">Empresa *</label>
+            <input type="text" id="m-cum-empresa" class="form-control" required placeholder="UPDS / Colegio Domingo Savio">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="m-cum-dia">Día (1-31) *</label>
+            <input type="number" id="m-cum-dia" class="form-control" min="1" max="31" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="m-cum-mes">Mes (1-12) *</label>
+            <input type="number" id="m-cum-mes" class="form-control" min="1" max="12" required>
+          </div>
+        </div>
+      `;
+    } else if (mode === 'csv-cumpleanos') {
+      titleEl.textContent = 'Carga Masiva CSV (Gestión Humana)';
+      subtitleEl.textContent = 'Pega el listado mensual (Nombre,Cargo,Empresa,Dia,Mes). Reemplaza la lista actual para limpiar bajas.';
+      formEl.innerHTML = `
+        <div class="form-group">
+          <label class="form-label" for="m-csv-text">Listado CSV (una persona por línea) *</label>
+          <textarea id="m-csv-text" class="form-control" rows="7" required placeholder="María Fernanda Rojas,Directora Académica,Colegio Domingo Savio,15,12&#10;Jorge Luis Camacho,Jefe de Sistemas,UPDS,16,12"></textarea>
+        </div>
+      `;
+    } else if (mode === 'responsable') {
+      titleEl.textContent = item ? `Editar Responsable: ${item.seccion}` : 'Nuevo Responsable de Sección';
+      subtitleEl.textContent = 'Define titular, suplente y fecha de revisión.';
+      formEl.innerHTML = `
+        <div class="form-group">
+          <label class="form-label" for="m-resp-seccion">Sección *</label>
+          <input type="text" id="m-resp-seccion" class="form-control" required value="${this.escapeHtml(item?.seccion || '')}" placeholder="Ej. Novedades y Comunicados">
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="m-resp-titular">Responsable Titular *</label>
+            <input type="text" id="m-resp-titular" class="form-control" required value="${this.escapeHtml(item?.titular || '')}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="m-resp-suplente">Suplente *</label>
+            <input type="text" id="m-resp-suplente" class="form-control" required value="${this.escapeHtml(item?.suplente || '')}">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="m-resp-fecha">Última Revisión *</label>
+            <input type="date" id="m-resp-fecha" class="form-control" required value="${this.escapeHtml(item?.ultima_revision || new Date().toISOString().slice(0, 10))}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="m-resp-freq">Frecuencia</label>
+            <select id="m-resp-freq" class="form-control">
+              <option value="Semanal" ${item?.frecuencia === 'Semanal' ? 'selected' : ''}>Semanal</option>
+              <option value="Mensual" ${!item || item?.frecuencia === 'Mensual' ? 'selected' : ''}>Mensual</option>
+              <option value="Trimestral" ${item?.frecuencia === 'Trimestral' ? 'selected' : ''}>Trimestral</option>
+              <option value="Semestral" ${item?.frecuencia === 'Semestral' ? 'selected' : ''}>Semestral</option>
+            </select>
+          </div>
+        </div>
+      `;
     }
 
     document.querySelector('#admin-modal')?.classList.add('open');
@@ -632,6 +795,63 @@ const AdminPage = {
         window.PachecoStore.addUnidad(payload);
         this.toast(`Unidad "${nombre}" agregada.`, 'success');
       }
+    } else if (this.modalMode === 'comunicado') {
+      const ambito = document.querySelector('#m-com-ambito').value.trim();
+      const fecha = document.querySelector('#m-com-fecha').value.trim();
+      const titulo = document.querySelector('#m-com-titulo').value.trim();
+      const area = document.querySelector('#m-com-area').value.trim();
+      const resumen = document.querySelector('#m-com-resumen').value.trim();
+      const destacado = document.querySelector('#m-com-destacado').checked;
+      window.PachecoStore.addComunicado({ ambito, fecha, titulo, area, resumen, contenido: resumen, destacado });
+      this.toast('Comunicado publicado en Novedades.', 'success');
+    } else if (this.modalMode === 'agenda') {
+      const dia = document.querySelector('#m-ag-dia').value.trim().padStart(2, '0');
+      const mes = document.querySelector('#m-ag-mes').value.trim().toUpperCase();
+      const titulo = document.querySelector('#m-ag-titulo').value.trim();
+      const hora = document.querySelector('#m-ag-hora').value.trim();
+      const lugar = document.querySelector('#m-ag-lugar').value.trim();
+      const area = document.querySelector('#m-ag-area').value.trim();
+      window.PachecoStore.addAgenda({ dia, mes, titulo, hora, lugar, area });
+      this.toast('Evento agregado a la Agenda.', 'success');
+    } else if (this.modalMode === 'cumpleano') {
+      const nombre = document.querySelector('#m-cum-nombre').value.trim();
+      const cargo = document.querySelector('#m-cum-cargo').value.trim();
+      const empresa = document.querySelector('#m-cum-empresa').value.trim();
+      const dia = parseInt(document.querySelector('#m-cum-dia').value, 10);
+      const mes = parseInt(document.querySelector('#m-cum-mes').value, 10);
+      window.PachecoStore.addCumpleano({ nombre, cargo, empresa, dia, mes, activo: true });
+      this.toast(`Cumpleaños agregado: ${nombre}.`, 'success');
+    } else if (this.modalMode === 'csv-cumpleanos') {
+      const raw = document.querySelector('#m-csv-text').value.trim();
+      const parsed = raw.split(/\r?\n/).map((line, i) => {
+        const parts = line.split(/[,;]/).map(p => p.trim());
+        if (parts.length < 5) return null;
+        const dia = parseInt(parts[3], 10);
+        const mes = parseInt(parts[4], 10);
+        if (!parts[0] || isNaN(dia) || isNaN(mes)) return null;
+        return { id: 'cum-' + Date.now() + '-' + i, nombre: parts[0], cargo: parts[1], empresa: parts[2], dia, mes, activo: true };
+      }).filter(Boolean);
+      if (!parsed.length) {
+        this.toast('Formato CSV inválido. Usa: Nombre,Cargo,Empresa,Dia,Mes', 'error');
+        return;
+      }
+      window.PachecoStore.replaceCumpleanos(parsed);
+      this.toast(`Se cargaron ${parsed.length} cumpleaños activos.`, 'success');
+    } else if (this.modalMode === 'responsable') {
+      const payload = {
+        seccion: document.querySelector('#m-resp-seccion').value.trim(),
+        titular: document.querySelector('#m-resp-titular').value.trim(),
+        suplente: document.querySelector('#m-resp-suplente').value.trim(),
+        ultima_revision: document.querySelector('#m-resp-fecha').value,
+        frecuencia: document.querySelector('#m-resp-freq').value
+      };
+      if (this.editingId) {
+        window.PachecoStore.updateResponsable(this.editingId, payload);
+        this.toast('Responsable actualizado.', 'success');
+      } else {
+        window.PachecoStore.addResponsable(payload);
+        this.toast('Responsable agregado.', 'success');
+      }
     }
 
     this.closeModal();
@@ -658,13 +878,139 @@ const AdminPage = {
     }
   },
 
-  /* ================= MISIÓN & VISIÓN ================= */
+  /* ================= NOVEDADES, CUMPLEAÑOS Y RESPONSABLES ================= */
+  renderNovedadesTab() {
+    const db = window.PachecoStore.get();
+    const nov = db.novedades || { mostrar_agenda: true, comunicados: [], agenda: [] };
+
+    const toggleEl = document.querySelector('#toggle-mostrar-agenda');
+    if (toggleEl) {
+      toggleEl.checked = nov.mostrar_agenda !== false;
+      if (!toggleEl.dataset.bound) {
+        toggleEl.addEventListener('change', () => {
+          window.PachecoStore.toggleAgenda(toggleEl.checked);
+          this.toast(toggleEl.checked ? 'Agenda visible en el portal.' : 'Agenda ocultada del portal.', 'success');
+        });
+        toggleEl.dataset.bound = '1';
+      }
+    }
+
+    const comBody = document.querySelector('#tbody-comunicados');
+    if (comBody) {
+      const list = nov.comunicados || [];
+      comBody.innerHTML = list.length ? list.map(c => `
+        <tr>
+          <td data-label="Ámbito"><span class="badge badge-info">${this.escapeHtml(c.ambito || 'Grupo')}</span></td>
+          <td data-label="Título"><strong>${this.escapeHtml(c.titulo)}</strong> ${c.destacado ? '<span class="badge badge-success">Destacado</span>' : ''}</td>
+          <td data-label="Área">${this.escapeHtml(c.area || '-')}</td>
+          <td data-label="Fecha">${this.escapeHtml(c.fecha || '-')}</td>
+          <td data-label="Acciones" style="text-align: right;">
+            <button type="button" class="action-btn delete" title="Eliminar" onclick="AdminPage.deleteComunicado('${c.id}')"><i class="ri-delete-bin-6-line"></i></button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">No hay comunicados registrados.</td></tr>';
+    }
+
+    const agBody = document.querySelector('#tbody-agenda');
+    if (agBody) {
+      const list = nov.agenda || [];
+      agBody.innerHTML = list.length ? list.map(a => `
+        <tr>
+          <td data-label="Fecha"><strong>${this.escapeHtml(a.dia)} ${this.escapeHtml(a.mes)}</strong></td>
+          <td data-label="Evento">${this.escapeHtml(a.titulo)}</td>
+          <td data-label="Hora y Lugar">${this.escapeHtml([a.hora, a.lugar].filter(Boolean).join(' · '))}</td>
+          <td data-label="Área">${this.escapeHtml(a.area || '-')}</td>
+          <td data-label="Acciones" style="text-align: right;">
+            <button type="button" class="action-btn delete" title="Eliminar" onclick="AdminPage.deleteAgenda('${a.id}')"><i class="ri-delete-bin-6-line"></i></button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">No hay eventos en agenda.</td></tr>';
+    }
+  },
+
+  renderCumpleanosTab() {
+    const db = window.PachecoStore.get();
+    const list = db.cumpleanos || [];
+    const tbody = document.querySelector('#tbody-cumpleanos');
+    if (!tbody) return;
+
+    tbody.innerHTML = list.length ? list.map(c => `
+      <tr>
+        <td data-label="Colaborador"><strong>${this.escapeHtml(c.nombre)}</strong></td>
+        <td data-label="Cargo">${this.escapeHtml(c.cargo)}</td>
+        <td data-label="Empresa">${this.escapeHtml(c.empresa)}</td>
+        <td data-label="Día / Mes">${String(c.dia).padStart(2, '0')} / ${String(c.mes).padStart(2, '0')}</td>
+        <td data-label="Acciones" style="text-align: right;">
+          <button type="button" class="action-btn delete" title="Eliminar" onclick="AdminPage.deleteCumpleano('${c.id}')"><i class="ri-delete-bin-6-line"></i></button>
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">Sin cumpleaños registrados.</td></tr>';
+  },
+
+  renderResponsablesTab() {
+    const db = window.PachecoStore.get();
+    const list = db.responsables || [];
+    const tbody = document.querySelector('#tbody-responsables');
+    if (!tbody) return;
+
+    tbody.innerHTML = list.length ? list.map(r => `
+      <tr>
+        <td data-label="Sección"><strong>${this.escapeHtml(r.seccion)}</strong></td>
+        <td data-label="Titular">${this.escapeHtml(r.titular)}</td>
+        <td data-label="Suplente">${this.escapeHtml(r.suplente)}</td>
+        <td data-label="Última Revisión">${this.escapeHtml(r.ultima_revision)}</td>
+        <td data-label="Frecuencia"><span class="badge badge-info">${this.escapeHtml(r.frecuencia || 'Mensual')}</span></td>
+        <td data-label="Acciones" style="text-align: right;">
+          <button type="button" class="action-btn" title="Editar" onclick="AdminPage.openResponsableModal('${r.id}')"><i class="ri-edit-line"></i></button>
+          <button type="button" class="action-btn delete" title="Eliminar" onclick="AdminPage.deleteResponsable('${r.id}')"><i class="ri-delete-bin-6-line"></i></button>
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">Sin responsables registrados.</td></tr>';
+  },
+
+  deleteComunicado(id) {
+    if (confirm('¿Eliminar este comunicado?')) {
+      window.PachecoStore.deleteComunicado(id);
+      this.toast('Comunicado eliminado.', 'success');
+      this.renderNovedadesTab();
+    }
+  },
+
+  deleteAgenda(id) {
+    if (confirm('¿Eliminar este evento de la agenda?')) {
+      window.PachecoStore.deleteAgenda(id);
+      this.toast('Evento eliminado.', 'success');
+      this.renderNovedadesTab();
+    }
+  },
+
+  deleteCumpleano(id) {
+    if (confirm('¿Dar de baja este registro de cumpleaños?')) {
+      window.PachecoStore.deleteCumpleano(id);
+      this.toast('Registro eliminado.', 'success');
+      this.renderCumpleanosTab();
+    }
+  },
+
+  deleteResponsable(id) {
+    if (confirm('¿Eliminar este responsable?')) {
+      window.PachecoStore.deleteResponsable(id);
+      this.toast('Responsable eliminado.', 'success');
+      this.renderResponsablesTab();
+    }
+  },
+
+  /* ================= MISIÓN, VISIÓN & GESTIÓN DOCUMENTAL ================= */
   loadInstitutionalValues() {
-    const { empresa } = window.PachecoStore.get();
+    const { empresa, gestion_documental } = window.PachecoStore.get();
     const mEl = document.querySelector('#input-mision');
     const vEl = document.querySelector('#input-vision');
+    const gdTitle = document.querySelector('#input-gd-titulo');
+    const gdUrl = document.querySelector('#input-gd-url');
     if (mEl && empresa?.mision) mEl.value = empresa.mision;
     if (vEl && empresa?.vision) vEl.value = empresa.vision;
+    if (gdTitle && gestion_documental?.titulo) gdTitle.value = gestion_documental.titulo;
+    if (gdUrl && gestion_documental?.url) gdUrl.value = gestion_documental.url;
   },
 
   bindInstitutionalForm() {
@@ -672,8 +1018,13 @@ const AdminPage = {
       e.preventDefault();
       const mision = document.querySelector('#input-mision').value.trim();
       const vision = document.querySelector('#input-vision').value.trim();
+      const gdTitulo = document.querySelector('#input-gd-titulo')?.value.trim();
+      const gdUrl = document.querySelector('#input-gd-url')?.value.trim();
       window.PachecoStore.updateMisionVision(mision, vision);
-      this.toast('Misión y Visión actualizadas.', 'success');
+      if (gdUrl) {
+        window.PachecoStore.updateGestionDocumental({ titulo: gdTitulo || 'Gestión Documental Corporativa', url: gdUrl });
+      }
+      this.toast('Identidad y enlace de Gestión Documental guardados.', 'success');
     });
   },
 

@@ -922,25 +922,100 @@ const INITIAL_CORPORATE_DATA = {
       "logo_img": "assets/icons/sharepoint.svg",
       "color": "#038387"
     }
+  ],
+
+  gestion_documental: {
+    titulo: "Gestión Documental Corporativa",
+    subtitulo: "Procedimientos, políticas y formularios vigentes",
+    url: "https://grupopacheco.sharepoint.com/sites/gestion-documental",
+    responsable: "Lic. Álex Apaza",
+    pendiente_validacion: true
+  },
+
+  novedades: {
+    mostrar_agenda: true,
+    comunicados: [
+      {
+        id: "com-1",
+        ambito: "Grupo",
+        titulo: "Calendario de cierre de gestión 2026",
+        resumen: "Fechas de entrega de información y de cierre para todas las empresas del Grupo. Revisa el detalle con el área financiera de tu empresa.",
+        contenido: "Se comunica a todas las gerencias administrativas, financieras y áreas operativas de Grupo Pacheco el cronograma oficial de cierre contable y presupuestario de la gestión 2026. Para coordinar entregas y conciliaciones intercompañía, comunicarse con Administración y Finanzas Corporativas.",
+        area: "Comunicación corporativa",
+        fecha: "02/12/2026",
+        destacado: true
+      },
+      {
+        id: "com-2",
+        ambito: "Grupo",
+        titulo: "Mantenimiento programado de SAP este fin de semana",
+        resumen: "Actualización de seguridad y respaldo en servidores SAP entre sábado 22:00 y domingo 04:00.",
+        contenido: "El área de Tecnología y Transformación Digital realizará ventanas de mantenimiento preventivo en SAP. Durante ese horario el acceso permanecerá intermitente.",
+        area: "Tecnología",
+        fecha: "01/12/2026",
+        destacado: false
+      },
+      {
+        id: "com-3",
+        ambito: "Educación",
+        titulo: "Capacitación en Microsoft Teams para nuevos ingresos",
+        resumen: "Sesiones prácticas de onboarding digital para docentes y colaboradores administrativos.",
+        contenido: "Invitamos a los colaboradores incorporados en el último mes a participar de los talleres virtuales de productividad Microsoft 365.",
+        area: "Gestión Humana",
+        fecha: "30/11/2026",
+        destacado: false
+      },
+      {
+        id: "com-4",
+        ambito: "Grupo",
+        titulo: "Actividad de integración de fin de año: inscripciones abiertas",
+        resumen: "Confirma tu asistencia hasta el 16 de diciembre a través del formulario interno.",
+        contenido: "Celebramos los logros del año con toda la familia de Grupo Pacheco. Registra tu participación con tu jefatura directa o Gestión Humana.",
+        area: "Gestión Humana",
+        fecha: "28/11/2026",
+        destacado: false
+      }
+    ],
+    agenda: [
+      { id: "ag-1", dia: "15", mes: "DIC", titulo: "Capacitación: Microsoft Teams", hora: "15:00", lugar: "Sala de capacitación", area: "Sistemas" },
+      { id: "ag-2", dia: "18", mes: "DIC", titulo: "Reunión general del Grupo", hora: "10:00", lugar: "Teams", area: "Gerencia General" },
+      { id: "ag-3", dia: "19", mes: "DIC", titulo: "Integración de fin de año", hora: "19:00", lugar: "Por confirmar", area: "Gestión Humana" }
+    ]
+  },
+
+  cumpleanos: [
+    { id: "cum-1", nombre: "María Fernanda Rojas", cargo: "Directora Académica", empresa: "Colegio Domingo Savio", dia: 15, mes: 12, activo: true },
+    { id: "cum-2", nombre: "Jorge Luis Camacho", cargo: "Jefe de Sistemas", empresa: "UPDS", dia: 16, mes: 12, activo: true },
+    { id: "cum-3", nombre: "Daniela Suárez", cargo: "Analista Contable", empresa: "ITDS", dia: 18, mes: 12, activo: true },
+    { id: "cum-4", nombre: "Ricardo Vaca", cargo: "Coordinador de Ventas", empresa: "Play Land Park", dia: 20, mes: 12, activo: true }
+  ],
+
+  responsables: [
+    { id: "resp-1", seccion: "Novedades y Comunicados", titular: "Lic. Ahmed Mustaf...", suplente: "Analista de Marketing", ultima_revision: "2026-12-15", frecuencia: "Semanal" },
+    { id: "resp-2", seccion: "Agenda Institucional", titular: "Lic. Rina Machicado", suplente: "Asistente de Gerencia", ultima_revision: "2026-12-15", frecuencia: "Semanal" },
+    { id: "resp-3", seccion: "Cumpleaños (Fase 1 CSV)", titular: "Lic. Rina Machicado", suplente: "Analista de Gestión Humana", ultima_revision: "2026-12-01", frecuencia: "Mensual" },
+    { id: "resp-4", seccion: "Sistemas y Apps M365", titular: "Ing. Celso Baldivieso", suplente: "Soporte TI Corporativo", ultima_revision: "2026-12-10", frecuencia: "Mensual" },
+    { id: "resp-5", seccion: "Gestión Documental (SharePoint)", titular: "Lic. Álex Apaza", suplente: "Auditoría Interna", ultima_revision: "2026-12-10", frecuencia: "Trimestral" },
+    { id: "resp-6", seccion: "Quiénes Somos y Organigrama", titular: "Dirección Corporativa", suplente: "Marketing Corporativo", ultima_revision: "2026-12-07", frecuencia: "Semestral" }
   ]
 };
 
 const Store = {
   /**
-   * Inicializa los datos en LocalStorage si no existen o actualiza a versión 16
+   * Inicializa los datos en LocalStorage si no existen o actualiza a versión 17
    */
   init() {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (!stored) {
-        INITIAL_CORPORATE_DATA.version = 16;
+        INITIAL_CORPORATE_DATA.version = 17;
         this.save(INITIAL_CORPORATE_DATA);
         return INITIAL_CORPORATE_DATA;
       }
       const parsed = JSON.parse(stored);
-      // Migración automática a versión 16
-      if (!parsed.version || parsed.version < 16 || !parsed.sistemas || parsed.sistemas.length < 5) {
-        console.log("Actualizando base de datos local a versión 16...");
+      // Migración automática a versión 17
+      if (!parsed.version || parsed.version < 17 || !parsed.sistemas || parsed.sistemas.length < 5) {
+        console.log("Actualizando base de datos local a versión 17...");
         parsed.unidades = INITIAL_CORPORATE_DATA.unidades;
         parsed.sistemas = INITIAL_CORPORATE_DATA.sistemas;
         parsed.liderazgo = INITIAL_CORPORATE_DATA.liderazgo;
@@ -952,7 +1027,11 @@ const Store = {
         parsed.historia = INITIAL_CORPORATE_DATA.historia;
         parsed.gestion_humana = INITIAL_CORPORATE_DATA.gestion_humana;
         parsed.organigrama = INITIAL_CORPORATE_DATA.organigrama;
-        parsed.version = 16;
+        if (!parsed.gestion_documental) parsed.gestion_documental = INITIAL_CORPORATE_DATA.gestion_documental;
+        if (!parsed.novedades) parsed.novedades = INITIAL_CORPORATE_DATA.novedades;
+        if (!parsed.cumpleanos) parsed.cumpleanos = INITIAL_CORPORATE_DATA.cumpleanos;
+        if (!parsed.responsables) parsed.responsables = INITIAL_CORPORATE_DATA.responsables;
+        parsed.version = 17;
         this.save(parsed);
         return parsed;
       }
@@ -1058,6 +1137,109 @@ const Store = {
     if (vision) db.empresa.vision = vision;
     this.save(db);
     return db.empresa;
+  },
+
+  updateGestionDocumental(fields) {
+    const db = this.get();
+    db.gestion_documental = { ...(db.gestion_documental || {}), ...fields };
+    this.save(db);
+    return db.gestion_documental;
+  },
+
+  toggleAgenda(visible) {
+    const db = this.get();
+    if (!db.novedades) db.novedades = { mostrar_agenda: true, comunicados: [], agenda: [] };
+    db.novedades.mostrar_agenda = Boolean(visible);
+    this.save(db);
+    return db.novedades;
+  },
+
+  addComunicado(item) {
+    const db = this.get();
+    if (!db.novedades) db.novedades = { mostrar_agenda: true, comunicados: [], agenda: [] };
+    item.id = 'com-' + Date.now();
+    if (item.destacado) {
+      db.novedades.comunicados.forEach(c => { c.destacado = false; });
+    }
+    db.novedades.comunicados.unshift(item);
+    this.save(db);
+    return item;
+  },
+
+  deleteComunicado(id) {
+    const db = this.get();
+    if (!db.novedades) return false;
+    db.novedades.comunicados = db.novedades.comunicados.filter(c => c.id !== id);
+    this.save(db);
+    return true;
+  },
+
+  addAgenda(item) {
+    const db = this.get();
+    if (!db.novedades) db.novedades = { mostrar_agenda: true, comunicados: [], agenda: [] };
+    item.id = 'ag-' + Date.now();
+    db.novedades.agenda.push(item);
+    this.save(db);
+    return item;
+  },
+
+  deleteAgenda(id) {
+    const db = this.get();
+    if (!db.novedades) return false;
+    db.novedades.agenda = db.novedades.agenda.filter(a => a.id !== id);
+    this.save(db);
+    return true;
+  },
+
+  addCumpleano(item) {
+    const db = this.get();
+    if (!db.cumpleanos) db.cumpleanos = [];
+    item.id = 'cum-' + Date.now();
+    item.activo = item.activo !== false;
+    db.cumpleanos.unshift(item);
+    this.save(db);
+    return item;
+  },
+
+  replaceCumpleanos(list) {
+    const db = this.get();
+    db.cumpleanos = list;
+    this.save(db);
+    return db.cumpleanos;
+  },
+
+  deleteCumpleano(id) {
+    const db = this.get();
+    db.cumpleanos = (db.cumpleanos || []).filter(c => c.id !== id);
+    this.save(db);
+    return true;
+  },
+
+  addResponsable(item) {
+    const db = this.get();
+    if (!db.responsables) db.responsables = [];
+    item.id = 'resp-' + Date.now();
+    db.responsables.push(item);
+    this.save(db);
+    return item;
+  },
+
+  updateResponsable(id, fields) {
+    const db = this.get();
+    const idx = (db.responsables || []).findIndex(r => r.id === id);
+    if (idx !== -1) {
+      db.responsables[idx] = { ...db.responsables[idx], ...fields };
+      this.save(db);
+      return db.responsables[idx];
+    }
+    return null;
+  },
+
+  deleteResponsable(id) {
+    const db = this.get();
+    db.responsables = (db.responsables || []).filter(r => r.id !== id);
+    this.save(db);
+    return true;
   }
 };
 

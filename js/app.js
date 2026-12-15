@@ -109,6 +109,15 @@ function setupSystemHubInteractivity() {
   const triggerFilter = () => {
     const db = window.PachecoStore.get();
     window.PachecoRender.sistemas(db.sistemas, currentType, currentSearch);
+
+    // También filtrar las Apps M365 con el mismo buscador unificado
+    const q = currentSearch.trim().toLowerCase();
+    document.querySelectorAll('#m365-apps-strip .m365-app-item').forEach(app => {
+      const name = (app.textContent || '').toLowerCase();
+      const title = (app.getAttribute('title') || '').toLowerCase();
+      const match = !q || name.includes(q) || title.includes(q);
+      app.style.display = match ? '' : 'none';
+    });
   };
 
   if (searchInput) {
@@ -212,10 +221,12 @@ function setupMobileNav() {
     setActiveNav('#' + currentId);
   };
 
-  if (window.location.hash && navLinks.some(l => l.getAttribute('href') === window.location.hash)) {
-    setActiveNav(window.location.hash);
-  } else {
-    updateActiveOnScroll();
+  if (sections.length) {
+    if (window.location.hash && navLinks.some(l => l.getAttribute('href') === window.location.hash)) {
+      setActiveNav(window.location.hash);
+    } else {
+      updateActiveOnScroll();
+    }
   }
 
   window.addEventListener('scroll', () => {
@@ -238,11 +249,40 @@ function setupProfileAndGhModal() {
   const openModalBtn = document.querySelector('#open-gh-modal-btn');
   const modalBackdrop = document.querySelector('#gh-modal-backdrop');
   const closeModalBtn = document.querySelector('#gh-modal-close');
+  const comModalBackdrop = document.querySelector('#comunicado-modal-backdrop');
+  const comModalClose = document.querySelector('#com-modal-close');
+  const bellBtn = document.querySelector('#bell-trigger-btn');
+  const bellBadge = document.querySelector('#bell-count-badge');
+  const drawer = document.querySelector('#com-drawer');
+  const drawerBackdrop = document.querySelector('#com-drawer-backdrop');
+  const drawerClose = document.querySelector('#com-drawer-close');
+  const drawerUnitsLink = document.querySelector('#com-drawer-units-link');
 
   const closePopover = () => {
     popover?.classList.remove('open');
     triggerBtn?.setAttribute('aria-expanded', 'false');
   };
+
+  const openDrawer = () => {
+    closePopover();
+    drawer?.classList.add('open');
+    drawer?.setAttribute('aria-hidden', 'false');
+    drawerBackdrop?.classList.add('open');
+    if (bellBadge) {
+      bellBadge.style.display = 'none';
+      if (bellBadge.dataset.sig) {
+        sessionStorage.setItem('pacheco_seen_com_sig', bellBadge.dataset.sig);
+      }
+    }
+  };
+
+  const closeDrawer = () => {
+    drawer?.classList.remove('open');
+    drawer?.setAttribute('aria-hidden', 'true');
+    drawerBackdrop?.classList.remove('open');
+  };
+
+  window.openComunicadosDrawer = openDrawer;
 
   const openModal = () => {
     closePopover();
@@ -253,9 +293,14 @@ function setupProfileAndGhModal() {
   };
 
   const closeModal = () => {
-    if (!modalBackdrop) return;
-    modalBackdrop.classList.remove('open');
-    modalBackdrop.setAttribute('aria-hidden', 'true');
+    if (modalBackdrop) {
+      modalBackdrop.classList.remove('open');
+      modalBackdrop.setAttribute('aria-hidden', 'true');
+    }
+    if (comModalBackdrop) {
+      comModalBackdrop.classList.remove('open');
+      comModalBackdrop.setAttribute('aria-hidden', 'true');
+    }
     document.body.style.overflow = '';
   };
 
@@ -269,9 +314,21 @@ function setupProfileAndGhModal() {
 
   openModalBtn?.addEventListener('click', openModal);
   closeModalBtn?.addEventListener('click', closeModal);
+  comModalClose?.addEventListener('click', closeModal);
+  bellBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openDrawer();
+  });
+  drawerClose?.addEventListener('click', closeDrawer);
+  drawerBackdrop?.addEventListener('click', closeDrawer);
+  drawerUnitsLink?.addEventListener('click', closeDrawer);
 
   modalBackdrop?.addEventListener('click', (e) => {
     if (e.target === modalBackdrop) closeModal();
+  });
+
+  comModalBackdrop?.addEventListener('click', (e) => {
+    if (e.target === comModalBackdrop) closeModal();
   });
 
   document.addEventListener('click', (e) => {
@@ -284,6 +341,7 @@ function setupProfileAndGhModal() {
     if (e.key === 'Escape') {
       closePopover();
       closeModal();
+      closeDrawer();
     }
   });
 }
