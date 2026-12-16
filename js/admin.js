@@ -41,7 +41,8 @@ const CATEGORY_LABELS = {
   Educacion: 'Educación',
   Salud: 'Salud',
   Entretenimiento: 'Entretenimiento',
-  Inmobiliario: 'Inmobiliario'
+  Inmobiliario: 'Inmobiliario',
+  Hoteleria: 'Hotelería'
 };
 
 const AdminPage = {
@@ -619,6 +620,7 @@ const AdminPage = {
             <option value="Salud" ${cat === 'Salud' ? 'selected' : ''}>Salud</option>
             <option value="Entretenimiento" ${cat === 'Entretenimiento' ? 'selected' : ''}>Entretenimiento</option>
             <option value="Inmobiliario" ${cat === 'Inmobiliario' ? 'selected' : ''}>Inmobiliario</option>
+            <option value="Hoteleria" ${cat === 'Hoteleria' ? 'selected' : ''}>Hotelería</option>
           </select>
         </div>
 

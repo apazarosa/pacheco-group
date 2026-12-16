@@ -97,13 +97,10 @@ const Render = {
     const destacado = comunicados.find(c => c.destacado) || comunicados[0];
     const mostrarAgenda = nov.mostrar_agenda !== false && (nov.agenda || []).length > 0;
 
-    // 1. Contador de la Campana
+    // 1. Contador de la Campana (siempre visible cuando hay comunicados)
     const bellBadge = document.querySelector('#bell-count-badge');
-    const sig = comunicados.map(c => c.id).join(',');
     if (bellBadge) {
-      bellBadge.dataset.sig = sig;
-      const seenSig = sessionStorage.getItem('pacheco_seen_com_sig');
-      if (comunicados.length > 0 && seenSig !== sig) {
+      if (comunicados.length > 0) {
         bellBadge.textContent = String(comunicados.length);
         bellBadge.style.display = 'inline-flex';
       } else {
@@ -286,7 +283,7 @@ const Render = {
   },
 
   /**
-   * Liderazgo (Ing. Víctor Pacheco Llerena & Ing. Norma Pacheco Suárez)
+   * Liderazgo (Víctor Pacheco Llerena & MSc. Norma Pacheco Suárez)
    */
   liderazgo(lideres = []) {
     const container = document.querySelector('#liderazgo-grid');
@@ -736,17 +733,24 @@ const Render = {
       columns[idx % colCount].push(u);
     });
 
-    const renderUnitCardHtml = (u) => `
-      <div class="unit-card ${u.estado === 'Inactivo' ? 'unit-inactive' : ''}" data-id="${u.id}" data-url="${u.url || ''}">
+    const renderUnitCardHtml = (u) => {
+      const hasUrl = Boolean(u.url && u.url !== '#');
+      const logoMarkup = u.logo_img
+        ? `<img src="${u.logo_img}" alt="${u.nombre}" class="unit-brand-logo-img" />`
+        : `<i class="${u.icono || 'ri-hotel-line'} unit-brand-icon-fallback" style="color: ${u.color || 'var(--color-primary)'};"></i>`;
+      const titleMarkup = hasUrl
+        ? `<a href="${u.url}" target="_blank" rel="noopener noreferrer" class="unit-title-link">${u.nombre}</a>`
+        : `<span class="unit-title-link unit-title-static">${u.nombre}</span>`;
+
+      return `
+      <div class="unit-card ${u.estado === 'Inactivo' ? 'unit-inactive' : ''}" data-id="${u.id}" data-url="${hasUrl ? u.url : ''}">
         <div class="unit-card-main-row">
           <div class="unit-brand-logo-wrap">
-            <img src="${u.logo_img || 'assets/images/Logo.jpeg'}" alt="${u.nombre}" class="unit-brand-logo-img" />
+            ${logoMarkup}
           </div>
 
           <h4 class="unit-title">
-            <a href="${u.url || '#'}" target="_blank" rel="noopener noreferrer" class="unit-title-link">
-              ${u.nombre}
-            </a>
+            ${titleMarkup}
           </h4>
 
           <button type="button" class="unit-desc-toggle" title="Ver información" aria-label="Ver información de ${u.nombre}">
@@ -759,6 +763,7 @@ const Render = {
         </div>
       </div>
     `;
+    };
 
     container.innerHTML = columns.map(colItems => `
       <div class="unit-col">

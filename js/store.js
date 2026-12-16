@@ -174,7 +174,7 @@ const INITIAL_CORPORATE_DATA = {
       { id: "neg-sal", nombre: "Salud", responsable: "Dirección de Salud", color: "#009B8E", icono: "ri-heart-pulse-line", siguiente: "Red de Clínicas y Centros Médicos (Clínica CardioSalud – Domingo Savio)" },
       { id: "neg-bie", nombre: "Bienes Raíces", responsable: "Dirección Inmobiliaria", color: "#334155", icono: "ri-home-4-line", siguiente: "Proyectos Inmobiliarios y Alianzas Patrimoniales (Westgate)" },
       { id: "neg-ent", nombre: "Entretenimiento", responsable: "Albaro Pacheco", color: "#EA580C", foto: "assets/images/org/albaro-pacheco.png", siguiente: "Parques Temáticos y Recreación Familiar (Play Land Park)" },
-      { id: "neg-hot", nombre: "Hotelería", responsable: "Natalia Delgado P.", color: "#B45309", icono: "ri-hotel-line", siguiente: "Operación Hotelera, Turismo y Hospitalidad" }
+      { id: "neg-hot", nombre: "Hotelería", responsable: "Natalia Delgado P.", color: "#B45309", icono: "ri-hotel-line", siguiente: "Unidad de Hospitalidad y Hotelería (Hotel Amara)" }
     ]
   },
 
@@ -188,7 +188,7 @@ const INITIAL_CORPORATE_DATA = {
   liderazgo: [
     {
         "id": "lid-1",
-        "nombre": "Ing. Víctor Pacheco Llerena",
+        "nombre": "Víctor Pacheco Llerena",
         "cargo": "Fundador y Presidente del Directorio",
         "rol": "Fundador",
         "resena": "Visionario empresarial y educador boliviano. Pionero indiscutible en la democratización de la educación superior, el esparcimiento familiar moderno y la infraestructura en Bolivia. Fundó la Universidad Privada Domingo Savio con la firme convicción de que la formación integral accesible transforma vidas y regiones.",
@@ -692,6 +692,32 @@ const INITIAL_CORPORATE_DATA = {
                 "detalle": "Proyectos habitacionales modernos, inversión patrimonial y desarrollo de infraestructura urbana"
             }
         }
+    },
+    {
+        "id": "u-amara",
+        "nombre": "Hotel Amara",
+        "nombre_corto": "Hotel Amara",
+        "categoria": "Hoteleria",
+        "sector": "Hotelería",
+        "clasificacion": "Unidad en apertura",
+        "descripcion": "Nueva unidad de hospitalidad y hotelería de Grupo Pacheco actualmente en etapa de apertura.",
+        "url": "",
+        "estado": "Activo",
+        "badge": "Hotelería · En apertura",
+        "icono": "ri-hotel-line",
+        "color": "#B45309",
+        "logo_img": "",
+        "departamentos": ["SC"],
+        "ubicacion_confirmada": "Santa Cruz",
+        "ciudad_municipio": "Santa Cruz de la Sierra",
+        "sedes_info": {
+            "SC": {
+                "sede": "Hotel Amara",
+                "direccion": "Santa Cruz de la Sierra, Bolivia",
+                "telefono": "+591 (3) 344-4333",
+                "detalle": "Proyecto hotelero y de hospitalidad de Grupo Pacheco en etapa de apertura"
+            }
+        }
     }
 ],
 
@@ -1003,20 +1029,20 @@ const INITIAL_CORPORATE_DATA = {
 
 const Store = {
   /**
-   * Inicializa los datos en LocalStorage si no existen o actualiza a versión 19
+   * Inicializa los datos en LocalStorage si no existen o actualiza a versión 21
    */
   init() {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (!stored) {
-        INITIAL_CORPORATE_DATA.version = 19;
+        INITIAL_CORPORATE_DATA.version = 21;
         this.save(INITIAL_CORPORATE_DATA);
         return INITIAL_CORPORATE_DATA;
       }
       const parsed = JSON.parse(stored);
-      // Migración automática a versión 19
-      if (!parsed.version || parsed.version < 19 || !parsed.sistemas || parsed.sistemas.length < 5) {
-        console.log("Actualizando base de datos local a versión 19...");
+      // Migración automática a versión 21
+      if (!parsed.version || parsed.version < 21 || !parsed.sistemas || parsed.sistemas.length < 5) {
+        console.log("Actualizando base de datos local a versión 21...");
         parsed.unidades = INITIAL_CORPORATE_DATA.unidades;
         parsed.sistemas = INITIAL_CORPORATE_DATA.sistemas;
         parsed.liderazgo = INITIAL_CORPORATE_DATA.liderazgo;
@@ -1032,7 +1058,7 @@ const Store = {
         if (!parsed.novedades) parsed.novedades = INITIAL_CORPORATE_DATA.novedades;
         if (!parsed.cumpleanos) parsed.cumpleanos = INITIAL_CORPORATE_DATA.cumpleanos;
         if (!parsed.responsables) parsed.responsables = INITIAL_CORPORATE_DATA.responsables;
-        parsed.version = 19;
+        parsed.version = 21;
         this.save(parsed);
         return parsed;
       }

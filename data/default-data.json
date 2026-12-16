@@ -152,7 +152,7 @@
       { "id": "neg-sal", "nombre": "Salud", "responsable": "Dirección de Salud", "color": "#009B8E", "icono": "ri-heart-pulse-line", "siguiente": "Red de Clínicas y Centros Médicos (Clínica CardioSalud – Domingo Savio)" },
       { "id": "neg-bie", "nombre": "Bienes Raíces", "responsable": "Dirección Inmobiliaria", "color": "#334155", "icono": "ri-home-4-line", "siguiente": "Proyectos Inmobiliarios y Alianzas Patrimoniales (Westgate)" },
       { "id": "neg-ent", "nombre": "Entretenimiento", "responsable": "Albaro Pacheco", "color": "#EA580C", "foto": "assets/images/org/albaro-pacheco.png", "siguiente": "Parques Temáticos y Recreación Familiar (Play Land Park)" },
-      { "id": "neg-hot", "nombre": "Hotelería", "responsable": "Natalia Delgado P.", "color": "#B45309", "icono": "ri-hotel-line", "siguiente": "Operación Hotelera, Turismo y Hospitalidad" }
+      { "id": "neg-hot", "nombre": "Hotelería", "responsable": "Natalia Delgado P.", "color": "#B45309", "icono": "ri-hotel-line", "siguiente": "Unidad de Hospitalidad y Hotelería (Hotel Amara)" }
     ]
   },
   "cifras": [
@@ -184,7 +184,7 @@
   "liderazgo": [
     {
       "id": "lid-1",
-      "nombre": "Ing. Víctor Pacheco Llerena",
+      "nombre": "Víctor Pacheco Llerena",
       "cargo": "Fundador y Presidente del Directorio",
       "rol": "Fundador",
       "resena": "Visionario empresarial y educador boliviano. Pionero indiscutible en la democratización de la educación superior, el esparcimiento familiar moderno y la infraestructura en Bolivia. Fundó la Universidad Privada Domingo Savio con la firme convicción de que la formación integral accesible transforma vidas y regiones.",
@@ -687,6 +687,32 @@
           "detalle": "Proyectos habitacionales modernos, inversión patrimonial y desarrollo de infraestructura urbana"
         }
       }
+    },
+    {
+      "id": "u-amara",
+      "nombre": "Hotel Amara",
+      "nombre_corto": "Hotel Amara",
+      "categoria": "Hoteleria",
+      "sector": "Hotelería",
+      "clasificacion": "Unidad en apertura",
+      "descripcion": "Nueva unidad de hospitalidad y hotelería de Grupo Pacheco actualmente en etapa de apertura.",
+      "url": "",
+      "estado": "Activo",
+      "badge": "Hotelería · En apertura",
+      "icono": "ri-hotel-line",
+      "color": "#B45309",
+      "logo_img": "",
+      "departamentos": ["SC"],
+      "ubicacion_confirmada": "Santa Cruz",
+      "ciudad_municipio": "Santa Cruz de la Sierra",
+      "sedes_info": {
+        "SC": {
+          "sede": "Hotel Amara",
+          "direccion": "Santa Cruz de la Sierra, Bolivia",
+          "telefono": "+591 (3) 344-4333",
+          "detalle": "Proyecto hotelero y de hospitalidad de Grupo Pacheco en etapa de apertura"
+        }
+      }
     }
   ],
   "departamentos": [
@@ -988,5 +1014,5 @@
     { "id": "resp-5", "seccion": "Gestión Documental (SharePoint)", "titular": "Lic. Álex Apaza", "suplente": "Auditoría Interna", "ultima_revision": "2026-12-10", "frecuencia": "Trimestral" },
     { "id": "resp-6", "seccion": "Quiénes Somos y Organigrama", "titular": "Dirección Corporativa", "suplente": "Marketing Corporativo", "ultima_revision": "2026-12-07", "frecuencia": "Semestral" }
   ],
-  "version": 19
+  "version": 21
 }

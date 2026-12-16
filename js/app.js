@@ -268,18 +268,16 @@ function setupProfileAndGhModal() {
     drawer?.classList.add('open');
     drawer?.setAttribute('aria-hidden', 'false');
     drawerBackdrop?.classList.add('open');
-    if (bellBadge) {
-      bellBadge.style.display = 'none';
-      if (bellBadge.dataset.sig) {
-        sessionStorage.setItem('pacheco_seen_com_sig', bellBadge.dataset.sig);
-      }
-    }
+    document.body.style.overflow = 'hidden';
   };
 
   const closeDrawer = () => {
     drawer?.classList.remove('open');
     drawer?.setAttribute('aria-hidden', 'true');
     drawerBackdrop?.classList.remove('open');
+    if (!modalBackdrop?.classList.contains('open') && !comModalBackdrop?.classList.contains('open')) {
+      document.body.style.overflow = '';
+    }
   };
 
   window.openComunicadosDrawer = openDrawer;

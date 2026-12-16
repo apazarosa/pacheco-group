@@ -1032,6 +1032,15 @@ button, input, textarea, select {
   object-fit: contain;
 }
 
+.unit-brand-icon-fallback {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.unit-title-static {
+  cursor: default;
+}
+
 .unit-title {
   font-size: 0.98rem;
   font-weight: 800;
