@@ -5,21 +5,27 @@
 
 :root {
   /* ================= MODO CLARO (LIGHT THEME - PREDETERMINADO) ================= */
-  --color-primary: #009B8E;          /* Verde Esmeralda / Teal Oficial */
+  --color-primary: #009B8E;
+  /* Verde Esmeralda / Teal Oficial */
   --color-primary-hover: #008176;
   --color-primary-dark: #00655c;
-  --color-primary-light: #00D1C1;    /* Menta Luminoso */
+  --color-primary-light: #00D1C1;
+  /* Menta Luminoso */
   --color-primary-subtle: rgba(0, 155, 142, 0.08);
   --color-primary-glow: rgba(0, 155, 142, 0.28);
 
-  --color-secondary: #24282B;        /* Grafito Antracita */
+  --color-secondary: #24282B;
+  /* Grafito Antracita */
   --color-secondary-alt: #2C2C2C;
   --color-secondary-light: #3D4448;
   --color-secondary-subtle: rgba(36, 40, 43, 0.05);
 
-  --color-accent-mint: #00D1C1;      /* Menta Luminoso */
-  --color-accent-gold: #F2A93B;      /* Acento Dorado Recreativo */
-  --color-accent-blue: #0078D4;      /* Microsoft / SharePoint Blue */
+  --color-accent-mint: #00D1C1;
+  /* Menta Luminoso */
+  --color-accent-gold: #F2A93B;
+  /* Acento Dorado Recreativo */
+  --color-accent-blue: #0078D4;
+  /* Microsoft / SharePoint Blue */
 
   /* Estados y Alertas */
   --color-success: #10B981;
@@ -28,26 +34,27 @@
   --color-info: #0284C7;
 
   /* Superficies Modo Claro */
-  --bg-page: #F4F6F8;                /* Gris Claro Corporativo */
+  --bg-page: #EEF2F6;
+  /* Gris Corporativo Estructurado */
   --bg-surface: #FFFFFF;
   --bg-surface-elevated: #FFFFFF;
-  --bg-surface-glass: rgba(255, 255, 255, 0.90);
+  --bg-surface-glass: rgba(255, 255, 255, 0.92);
   --bg-surface-glass-dark: rgba(36, 40, 43, 0.94);
-  --bg-muted: #EBF0F4;
+  --bg-muted: #E4EBF2;
   --bg-card: #FFFFFF;
   --bg-input: #FFFFFF;
-  --bg-header: rgba(255, 255, 255, 0.92);
+  --bg-header: rgba(255, 255, 255, 0.96);
 
   /* Textos Modo Claro */
-  --text-main: #1C2329;
-  --text-muted: #5F6B76;
-  --text-light: #8C9BA5;
+  --text-main: #18222B;
+  --text-muted: #566370;
+  --text-light: #8796A3;
   --text-white: #FFFFFF;
   --text-on-primary: #FFFFFF;
 
   /* Bordes Modo Claro */
-  --border-light: #E2E8F0;
-  --border-subtle: #EDF2F7;
+  --border-light: #D9E2EC;
+  --border-subtle: #E8EEF4;
   --border-focus: #009B8E;
   --border-glass: rgba(255, 255, 255, 0.35);
 
@@ -65,14 +72,22 @@
   --font-family-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* Espaciado */
-  --spacing-2xs: 0.25rem; /* 4px */
-  --spacing-xs: 0.5rem;   /* 8px */
-  --spacing-sm: 0.75rem;  /* 12px */
-  --spacing-md: 1rem;     /* 16px */
-  --spacing-lg: 1.5rem;   /* 24px */
-  --spacing-xl: 2rem;     /* 32px */
-  --spacing-2xl: 3rem;    /* 48px */
-  --spacing-3xl: 4.5rem;  /* 72px */
+  --spacing-2xs: 0.25rem;
+  /* 4px */
+  --spacing-xs: 0.5rem;
+  /* 8px */
+  --spacing-sm: 0.75rem;
+  /* 12px */
+  --spacing-md: 1rem;
+  /* 16px */
+  --spacing-lg: 1.5rem;
+  /* 24px */
+  --spacing-xl: 2rem;
+  /* 32px */
+  --spacing-2xl: 3rem;
+  /* 48px */
+  --spacing-3xl: 4.5rem;
+  /* 72px */
 
   /* Bordes Redondeados */
   --radius-xs: 4px;
@@ -100,14 +115,16 @@
 
 /* ================= MODO OSCURO (DARK THEME) ================= */
 [data-theme="dark"] {
-  --color-primary: #00D1C1;          /* Menta Luminoso de alto contraste */
+  --color-primary: #00D1C1;
+  /* Menta Luminoso de alto contraste */
   --color-primary-hover: #00BAAA;
   --color-primary-dark: #009B8E;
   --color-primary-light: #4DE2D5;
   --color-primary-subtle: rgba(0, 209, 193, 0.12);
   --color-primary-glow: rgba(0, 209, 193, 0.35);
 
-  --color-secondary: #0D1117;        /* Deep Obsidian */
+  --color-secondary: #0D1117;
+  /* Deep Obsidian */
   --color-secondary-alt: #161B22;
   --color-secondary-light: #21262D;
   --color-secondary-subtle: rgba(255, 255, 255, 0.05);
@@ -117,8 +134,10 @@
   --color-accent-blue: #38BDF8;
 
   /* Superficies Modo Oscuro */
-  --bg-page: #0B0E13;                /* Fondo principal oscuro */
-  --bg-surface: #141920;             /* Superficie de tarjetas */
+  --bg-page: #0B0E13;
+  /* Fondo principal oscuro */
+  --bg-surface: #141920;
+  /* Superficie de tarjetas */
   --bg-surface-elevated: #1B222C;
   --bg-surface-glass: rgba(20, 25, 32, 0.90);
   --bg-surface-glass-dark: rgba(11, 14, 19, 0.95);
@@ -128,8 +147,10 @@
   --bg-header: rgba(15, 20, 26, 0.92);
 
   /* Textos Modo Oscuro */
-  --text-main: #F0F6FC;              /* Texto principal brillante */
-  --text-muted: #94A3B8;             /* Texto secundario claro */
+  --text-main: #F0F6FC;
+  /* Texto principal brillante */
+  --text-muted: #94A3B8;
+  /* Texto secundario claro */
   --text-light: #64748B;
   --text-white: #FFFFFF;
   --text-on-primary: #0B0E13;

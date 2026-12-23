@@ -251,6 +251,8 @@ function setupProfileAndGhModal() {
   const closeModalBtn = document.querySelector('#gh-modal-close');
   const comModalBackdrop = document.querySelector('#comunicado-modal-backdrop');
   const comModalClose = document.querySelector('#com-modal-close');
+  const sideModalBackdrop = document.querySelector('#side-detail-modal-backdrop');
+  const sideModalClose = document.querySelector('#side-modal-close');
   const bellBtn = document.querySelector('#bell-trigger-btn');
   const bellBadge = document.querySelector('#bell-count-badge');
   const drawer = document.querySelector('#com-drawer');
@@ -275,7 +277,7 @@ function setupProfileAndGhModal() {
     drawer?.classList.remove('open');
     drawer?.setAttribute('aria-hidden', 'true');
     drawerBackdrop?.classList.remove('open');
-    if (!modalBackdrop?.classList.contains('open') && !comModalBackdrop?.classList.contains('open')) {
+    if (!modalBackdrop?.classList.contains('open') && !comModalBackdrop?.classList.contains('open') && !sideModalBackdrop?.classList.contains('open')) {
       document.body.style.overflow = '';
     }
   };
@@ -299,6 +301,10 @@ function setupProfileAndGhModal() {
       comModalBackdrop.classList.remove('open');
       comModalBackdrop.setAttribute('aria-hidden', 'true');
     }
+    if (sideModalBackdrop) {
+      sideModalBackdrop.classList.remove('open');
+      sideModalBackdrop.setAttribute('aria-hidden', 'true');
+    }
     document.body.style.overflow = '';
   };
 
@@ -313,6 +319,7 @@ function setupProfileAndGhModal() {
   openModalBtn?.addEventListener('click', openModal);
   closeModalBtn?.addEventListener('click', closeModal);
   comModalClose?.addEventListener('click', closeModal);
+  sideModalClose?.addEventListener('click', closeModal);
   bellBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     openDrawer();
@@ -327,6 +334,10 @@ function setupProfileAndGhModal() {
 
   comModalBackdrop?.addEventListener('click', (e) => {
     if (e.target === comModalBackdrop) closeModal();
+  });
+
+  sideModalBackdrop?.addEventListener('click', (e) => {
+    if (e.target === sideModalBackdrop) closeModal();
   });
 
   document.addEventListener('click', (e) => {

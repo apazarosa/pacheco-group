@@ -10,7 +10,7 @@
  */
 (function () {
   const SESSION_KEY = 'pacheco_auth_session';
-  const ALLOWED_PAGES = ['index.html', 'admin.html'];
+  const ALLOWED_PAGES = ['index.html', 'sistemas.html', 'quienes-somos.html', 'admin.html'];
 
   function readSession() {
     try {

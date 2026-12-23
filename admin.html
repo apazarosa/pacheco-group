@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel CMS | Grupo Pacheco - Gestión de Contenidos</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 
   <!-- Autenticación simulada Microsoft 365: redirige a login.html si no hay sesión -->
-  <script src="js/auth.js?v=27"></script>
+  <script src="js/auth.js?v=49"></script>
 
   <!-- Estilos -->
-  <link rel="stylesheet" href="css/variables.css?v=27">
-  <link rel="stylesheet" href="css/admin.css?v=27">
+  <link rel="stylesheet" href="css/variables.css?v=49">
+  <link rel="stylesheet" href="css/admin.css?v=49">
 </head>
 <body>
 
@@ -33,7 +36,9 @@
       </button>
     </div>
 
-    <nav class="admin-nav">
+    <nav class="admin-nav" aria-label="Secciones del panel CMS">
+      <span class="admin-nav-group-label">Contenido Diario</span>
+
       <button type="button" class="admin-nav-item active" data-tab="tab-sistemas">
         <span class="nav-item-label">
           <i class="ri-links-line"></i>
@@ -41,24 +46,33 @@
         </span>
       </button>
 
-      <button type="button" class="admin-nav-item" data-tab="tab-unidades">
-        <span class="nav-item-label">
-          <i class="ri-building-line"></i>
-          <span>Unidades del Holding</span>
-        </span>
-      </button>
-
       <button type="button" class="admin-nav-item" data-tab="tab-novedades">
         <span class="nav-item-label">
           <i class="ri-newspaper-line"></i>
-          <span>Novedades & Agenda</span>
+          <span>Comunicados & Agenda</span>
         </span>
       </button>
 
       <button type="button" class="admin-nav-item" data-tab="tab-cumpleanos">
         <span class="nav-item-label">
-          <i class="ri-cake-2-line"></i>
+          <i class="ri-calendar-check-line"></i>
           <span>Cumpleaños</span>
+        </span>
+      </button>
+
+      <button type="button" class="admin-nav-item" data-tab="tab-gestion-humana">
+        <span class="nav-item-label">
+          <i class="ri-file-user-line"></i>
+          <span>Gestión Humana</span>
+        </span>
+      </button>
+
+      <span class="admin-nav-group-label">Holding y Gobernanza</span>
+
+      <button type="button" class="admin-nav-item" data-tab="tab-unidades">
+        <span class="nav-item-label">
+          <i class="ri-building-line"></i>
+          <span>Unidades del Holding</span>
         </span>
       </button>
 
@@ -123,7 +137,7 @@
             <div class="toolbar-filters">
               <div class="search-field-wrap">
                 <i class="ri-search-line"></i>
-                <input type="text" id="search-sistemas" class="form-control" placeholder="Buscar sistema por nombre, tipo o URL..." autocomplete="off">
+                <input type="text" id="search-sistemas" class="form-control" placeholder="Buscar por nombre, tipo o enlace..." autocomplete="off">
               </div>
 
               <div class="filter-pills-row" id="filter-sistemas-pills">
@@ -143,16 +157,14 @@
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th style="width: 56px;">Ícono</th>
+                  <th style="width: 58px;">Ícono</th>
                   <th>Sistema</th>
-                  <th style="width: 140px;">Tipo</th>
-                  <th>URL de Acceso</th>
-                  <th style="width: 110px; text-align: right;">Acciones</th>
+                  <th style="width: 155px;">Categoría</th>
+                  <th>Enlace de Acceso</th>
+                  <th style="width: 112px; text-align: right;">Acciones</th>
                 </tr>
               </thead>
-              <tbody id="tbody-sistemas">
-                <!-- Renderizado por admin.js -->
-              </tbody>
+              <tbody id="tbody-sistemas"></tbody>
             </table>
           </div>
         </div>
@@ -189,76 +201,85 @@
                 <tr>
                   <th style="width: 60px;">Logo</th>
                   <th>Unidad de Negocio</th>
-                  <th style="width: 150px;">Categoría</th>
-                  <th>Sitio Web Oficial</th>
-                  <th style="width: 110px; text-align: right;">Acciones</th>
+                  <th style="width: 150px;">Sector</th>
+                  <th>Sitio Web</th>
+                  <th style="width: 112px; text-align: right;">Acciones</th>
                 </tr>
               </thead>
-              <tbody id="tbody-unidades">
-                <!-- Renderizado por admin.js -->
-              </tbody>
+              <tbody id="tbody-unidades"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- 3. PESTAÑA: NOVEDADES & AGENDA -->
+      <!-- 3. PESTAÑA: COMUNICADOS & AGENDA -->
       <section id="tab-novedades" class="tab-view" style="display: none;">
-        <div class="admin-card" style="margin-bottom: 20px;">
-          <div class="admin-card-header">
-            <div>
-              <h2>Comunicados del Grupo</h2>
-              <p class="card-subtitle">Publica avisos corporativos en el bloque Novedades del inicio.</p>
+        <div class="admin-stack">
+          <!-- Bloque Comunicados -->
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div>
+                <h2>Comunicados del Grupo</h2>
+                <p class="card-subtitle">Avisos corporativos que se muestran en la campana de notificaciones del portal.</p>
+              </div>
+              <div class="header-right-actions">
+                <div class="search-field-wrap compact">
+                  <i class="ri-search-line"></i>
+                  <input type="text" id="search-comunicados" class="form-control" placeholder="Buscar comunicado..." autocomplete="off">
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-new-comunicado">
+                  <i class="ri-add-line"></i> Nuevo Comunicado
+                </button>
+              </div>
             </div>
-            <button type="button" class="btn btn-primary" id="btn-new-comunicado">
-              <i class="ri-add-line"></i> Nuevo Comunicado
-            </button>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th style="width: 120px;">Ámbito</th>
+                    <th>Comunicado</th>
+                    <th style="width: 170px;">Área Emisora</th>
+                    <th style="width: 110px;">Fecha</th>
+                    <th style="width: 112px; text-align: right;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-comunicados"></tbody>
+              </table>
+            </div>
           </div>
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Ámbito</th>
-                  <th>Título</th>
-                  <th>Área</th>
-                  <th>Fecha</th>
-                  <th style="width: 90px; text-align: right;">Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-comunicados"></tbody>
-            </table>
-          </div>
-        </div>
 
-        <div class="admin-card">
-          <div class="admin-card-header">
-            <div>
-              <h2>Agenda Institucional</h2>
-              <p class="card-subtitle">Próximos eventos clave del Grupo. Puedes ocultarla si no hay responsable asignado.</p>
+          <!-- Bloque Agenda -->
+          <div class="admin-card accent-slate">
+            <div class="admin-card-header">
+              <div>
+                <h2>Agenda Institucional</h2>
+                <p class="card-subtitle">Próximos eventos del Grupo. Puedes ocultar el bloque si no hay responsable asignado.</p>
+              </div>
+              <div class="header-right-actions">
+                <label class="admin-switch" for="toggle-mostrar-agenda">
+                  <input type="checkbox" id="toggle-mostrar-agenda">
+                  <span class="admin-switch-track"></span>
+                  <span class="admin-switch-label">Visible en el portal</span>
+                </label>
+                <button type="button" class="btn btn-primary" id="btn-new-agenda">
+                  <i class="ri-add-line"></i> Nuevo Evento
+                </button>
+              </div>
             </div>
-            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-              <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
-                <input type="checkbox" id="toggle-mostrar-agenda">
-                <span>Mostrar Agenda</span>
-              </label>
-              <button type="button" class="btn btn-primary" id="btn-new-agenda">
-                <i class="ri-add-line"></i> Nuevo Evento
-              </button>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th style="width: 96px;">Fecha</th>
+                    <th>Evento</th>
+                    <th>Hora y Lugar</th>
+                    <th style="width: 170px;">Área</th>
+                    <th style="width: 112px; text-align: right;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-agenda"></tbody>
+              </table>
             </div>
-          </div>
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Fecha</th>
-                  <th>Evento</th>
-                  <th>Hora y Lugar</th>
-                  <th>Área</th>
-                  <th style="width: 90px; text-align: right;">Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-agenda"></tbody>
-            </table>
           </div>
         </div>
       </section>
@@ -267,19 +288,23 @@
       <section id="tab-cumpleanos" class="tab-view" style="display: none;">
         <div class="admin-card">
           <div class="admin-card-header">
-            <div>
-              <h2>Cumpleaños (Fase 1: Listado Gestión Humana)</h2>
-              <p class="card-subtitle">Se muestra nombre, cargo, empresa, día y mes (sin año). En Fase 2 se conectará directo a SALAR.</p>
+            <div class="toolbar-filters">
+              <div class="search-field-wrap">
+                <i class="ri-search-line"></i>
+                <input type="text" id="search-cumpleanos" class="form-control" placeholder="Buscar por nombre, cargo o empresa..." autocomplete="off">
+              </div>
+              <span class="admin-hint-pill">Solo día y mes · Sin año</span>
             </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <div class="header-right-actions">
               <button type="button" class="btn btn-outline" id="btn-csv-cumpleanos">
-                <i class="ri-upload-2-line"></i> Carga Masiva CSV
+                <i class="ri-file-excel-2-line"></i> Carga Masiva CSV
               </button>
               <button type="button" class="btn btn-primary" id="btn-new-cumpleano">
                 <i class="ri-add-line"></i> Nuevo Cumpleaños
               </button>
             </div>
           </div>
+
           <div class="admin-table-wrap">
             <table class="admin-table">
               <thead>
@@ -287,8 +312,8 @@
                   <th>Colaborador</th>
                   <th>Cargo</th>
                   <th>Empresa</th>
-                  <th>Día / Mes</th>
-                  <th style="width: 90px; text-align: right;">Acciones</th>
+                  <th style="width: 120px;">Fecha</th>
+                  <th style="width: 112px; text-align: right;">Acciones</th>
                 </tr>
               </thead>
               <tbody id="tbody-cumpleanos"></tbody>
@@ -297,13 +322,91 @@
         </div>
       </section>
 
-      <!-- 5. PESTAÑA: RESPONSABLES -->
+      <!-- 5. PESTAÑA: GESTIÓN HUMANA (MANUAL DE FUNCIONES & OBJETIVOS) -->
+      <section id="tab-gestion-humana" class="tab-view" style="display: none;">
+        <div class="admin-stack">
+          <!-- Tarjeta 1: Puesto y Manual de Funciones -->
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div>
+                <h2>Puesto y Manual de Funciones</h2>
+                <p class="card-subtitle">Edita el cargo, área, propósito del puesto y las responsabilidades mostradas en "Mi Perfil".</p>
+              </div>
+              <span class="admin-hint-pill">Integración Fase 2 · SALAR / M365</span>
+            </div>
+
+            <form id="form-gh-perfil">
+              <div class="institutional-grid">
+                <div class="form-group">
+                  <label class="form-label" for="input-gh-cargo">Cargo *</label>
+                  <input type="text" id="input-gh-cargo" class="form-control" required placeholder="Ej. Analista Corporativo de Marketing y Marca">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="input-gh-area">Área *</label>
+                  <input type="text" id="input-gh-area" class="form-control" required placeholder="Ej. Marketing">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="input-gh-proposito">Propósito del Puesto *</label>
+                <textarea id="input-gh-proposito" class="form-control" rows="3" required placeholder="Describe el propósito principal del puesto..."></textarea>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <div class="gh-fn-toolbar">
+                  <label class="form-label" style="margin: 0;">Funciones y Responsabilidades *</label>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-add-gh-fn">
+                    <i class="ri-add-line"></i> Agregar función
+                  </button>
+                </div>
+                <div class="gh-fn-editor-list" id="gh-fn-editor-list"></div>
+              </div>
+
+              <div class="form-actions-end">
+                <button type="submit" class="btn btn-primary">
+                  <i class="ri-save-line"></i> Guardar Manual de Funciones
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tarjeta 2: Objetivos de Desempeño -->
+          <div class="admin-card accent-slate">
+            <div class="admin-card-header">
+              <div>
+                <h2>Objetivos de Desempeño</h2>
+                <p class="card-subtitle">Administra las metas ponderadas y su porcentaje de avance. El avance global se calcula automáticamente.</p>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-new-objetivo">
+                <i class="ri-add-line"></i> Nuevo Objetivo
+              </button>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Objetivo y Meta</th>
+                    <th style="width: 96px;">Peso</th>
+                    <th style="width: 170px;">Avance</th>
+                    <th style="width: 120px;">Estado</th>
+                    <th style="width: 112px; text-align: right;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-objetivos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PESTAÑA: RESPONSABLES -->
       <section id="tab-responsables" class="tab-view" style="display: none;">
         <div class="admin-card">
           <div class="admin-card-header">
             <div>
               <h2>Responsables de Actualización</h2>
-              <p class="card-subtitle">Define titular, suplente y fecha de última revisión por cada sección del portal.</p>
+              <p class="card-subtitle">Define titular, suplente, frecuencia y fecha de última revisión por cada sección del portal.</p>
             </div>
             <button type="button" class="btn btn-primary" id="btn-new-responsable">
               <i class="ri-add-line"></i> Nuevo Responsable
@@ -313,12 +416,12 @@
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>Sección</th>
+                  <th>Sección del Portal</th>
                   <th>Titular</th>
                   <th>Suplente</th>
-                  <th>Última Revisión</th>
-                  <th>Frecuencia</th>
-                  <th style="width: 110px; text-align: right;">Acciones</th>
+                  <th style="width: 135px;">Última Revisión</th>
+                  <th style="width: 120px;">Frecuencia</th>
+                  <th style="width: 112px; text-align: right;">Acciones</th>
                 </tr>
               </thead>
               <tbody id="tbody-responsables"></tbody>
@@ -329,36 +432,55 @@
 
       <!-- 6. PESTAÑA: IDENTIDAD & GESTIÓN DOCUMENTAL -->
       <section id="tab-institucional" class="tab-view" style="display: none;">
-        <div class="admin-card">
-          <div class="admin-card-header">
-            <div>
-              <h2>Identidad Corporativa y Gestión Documental</h2>
-              <p class="card-subtitle">Edita Misión, Visión y el enlace oficial a Gestión Documental (SharePoint).</p>
+        <form id="form-institucional" class="admin-stack">
+          <!-- Tarjeta Gestión Documental -->
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div>
+                <h2>Enlace a Gestión Documental (SharePoint)</h2>
+                <p class="card-subtitle">Configura el acceso único a procedimientos, políticas y formularios vigentes.</p>
+              </div>
+              <a href="#" id="btn-test-gd-url" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                <i class="ri-external-link-line"></i> Probar enlace
+              </a>
+            </div>
+
+            <div class="institutional-grid">
+              <div class="form-group">
+                <label class="form-label" for="input-gd-titulo">Título visible *</label>
+                <input type="text" id="input-gd-titulo" class="form-control" required placeholder="Gestión Documental Corporativa">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="input-gd-sub">Descripción breve</label>
+                <input type="text" id="input-gd-sub" class="form-control" placeholder="Procedimientos, políticas y formularios vigentes">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="input-gd-url">URL del Repositorio (SharePoint) *</label>
+              <input type="url" id="input-gd-url" class="form-control" required placeholder="https://grupopacheco.sharepoint.com/...">
             </div>
           </div>
 
-          <form id="form-institucional">
+          <!-- Tarjeta Misión y Visión -->
+          <div class="admin-card accent-slate">
+            <div class="admin-card-header">
+              <div>
+                <h2>Misión y Visión Corporativa</h2>
+                <p class="card-subtitle">Textos institucionales que se muestran en la sección Quiénes Somos.</p>
+              </div>
+            </div>
+
             <div class="institutional-grid">
-              <div class="form-group">
+              <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" for="input-mision">Misión Corporativa *</label>
                 <textarea id="input-mision" class="form-control" rows="5" required placeholder="Escriba la misión corporativa..."></textarea>
               </div>
 
-              <div class="form-group">
+              <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" for="input-vision">Visión Estratégica *</label>
                 <textarea id="input-vision" class="form-control" rows="5" required placeholder="Escriba la visión estratégica..."></textarea>
-              </div>
-            </div>
-
-            <div class="institutional-grid" style="margin-top: 16px;">
-              <div class="form-group">
-                <label class="form-label" for="input-gd-titulo">Título Enlace Gestión Documental</label>
-                <input type="text" id="input-gd-titulo" class="form-control" placeholder="Gestión Documental Corporativa">
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="input-gd-url">URL SharePoint Gestión Documental *</label>
-                <input type="url" id="input-gd-url" class="form-control" required placeholder="https://grupopacheco.sharepoint.com/...">
               </div>
             </div>
 
@@ -367,18 +489,19 @@
                 <i class="ri-save-line"></i> Guardar Configuración
               </button>
             </div>
-          </form>
-        </div>
+          </div>
+        </form>
       </section>
 
     </div>
   </main>
 
-  <!-- Modal Amplio para Crear / Editar Sistema o Unidad -->
+  <!-- Modal Amplio para Crear / Editar Registros -->
   <div class="modal-overlay" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-container">
       <div class="modal-header">
         <div>
+          <span class="modal-eyebrow" id="modal-eyebrow">Panel CMS</span>
           <h3 id="modal-title">Nuevo Registro</h3>
           <p id="modal-subtitle" class="modal-subtitle">Complete la información requerida.</p>
         </div>
@@ -393,8 +516,32 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" id="modal-cancel-btn">Cancelar</button>
-        <button type="submit" form="modal-form" class="btn btn-primary">
+        <button type="submit" form="modal-form" class="btn btn-primary" id="modal-submit-btn">
           <i class="ri-save-line"></i> Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Elegante de Confirmación (reemplaza confirm() del navegador) -->
+  <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-container confirm-container">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow danger">Confirmar acción</span>
+          <h3 id="confirm-title">¿Eliminar este registro?</h3>
+        </div>
+        <button type="button" class="modal-close" id="confirm-close-btn" aria-label="Cerrar">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="confirm-message">Esta acción quitará el elemento del portal corporativo.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="confirm-cancel-btn">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn">
+          <i class="ri-delete-bin-line"></i> Sí, eliminar
         </button>
       </div>
     </div>
@@ -404,7 +551,7 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/store.js?v=27"></script>
-  <script src="js/admin.js?v=27"></script>
+  <script src="js/store.js?v=49"></script>
+  <script src="js/admin.js?v=49"></script>
 </body>
 </html>

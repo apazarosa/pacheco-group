@@ -45,7 +45,7 @@ const Render = {
   },
 
   /**
-   * Franja fina de Valores en el inicio
+   * Nuestros Valores Corporativos (tarjetas abiertas igual que Nuestro Campo de Juego)
    */
   valoresStrip(valores = []) {
     const container = document.querySelector('#valores-strip-container');
@@ -58,30 +58,15 @@ const Render = {
       'ri-heart-3-line'
     ];
     container.innerHTML = valores.map((v, idx) => `
-      <div class="value-inline-pill" data-val-idx="${idx}">
-        <div class="value-inline-top">
-          <div class="value-inline-icon">
-            <i class="${ICONS[idx % ICONS.length]}"></i>
-          </div>
-          <strong>${v.titulo}</strong>
-          <button type="button" class="value-inline-toggle" aria-label="Ver detalle de ${v.titulo}" title="Ver detalle">
-            <i class="ri-arrow-down-s-line"></i>
-          </button>
+      <div class="campo-card">
+        <div class="campo-card-top">
+          <span class="campo-icon"><i class="${ICONS[idx % ICONS.length]}"></i></span>
+          <h4 class="campo-title">${v.titulo}</h4>
         </div>
-        <div class="value-inline-desc-wrap">
-          <p class="value-inline-desc">${v.desc || ''}</p>
-        </div>
+        <div class="campo-divider"></div>
+        <p class="campo-desc">${v.desc || ''}</p>
       </div>
     `).join('');
-
-    container.querySelectorAll('.value-inline-pill').forEach(card => {
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('.value-inline-desc-wrap')) return;
-        const isOpen = card.classList.contains('open');
-        container.querySelectorAll('.value-inline-pill.open').forEach(c => c.classList.remove('open'));
-        if (!isOpen) card.classList.add('open');
-      });
-    });
   },
 
   /**
@@ -171,37 +156,47 @@ const Render = {
     const hoyList = activeBirthdays.filter(c => c.diff === 0);
     const semanaList = activeBirthdays.filter(c => c.diff >= 1 && c.diff <= 7);
     const proximosList = (!hoyList.length && !semanaList.length) ? activeBirthdays.slice(0, 4) : [];
-    const secondaryList = semanaList.length ? semanaList : proximosList;
+    const secondaryList = (semanaList.length ? semanaList : proximosList).slice(0, hoyList.length ? 3 : 4);
     const secondaryLabel = semanaList.length ? 'Esta semana' : (proximosList.length ? 'Próximos' : '');
+
+    const allAgenda = nov.agenda || [];
+    const previewAgenda = allAgenda.slice(0, 3);
 
     sideContainer.innerHTML = `
       ${mostrarAgenda ? `
         <div class="novedades-side-card">
           <div class="novedades-side-header-row">
-            <h4><span class="side-dot"></span> Agenda Institucional</h4>
-            <span class="side-header-sub">Próximos</span>
+            <h4>Agenda Institucional</h4>
+            <span class="side-header-pill">Próximos</span>
           </div>
+
           <div class="agenda-list">
-            ${(nov.agenda || []).map(ev => `
-              <div class="agenda-item box">
+            ${previewAgenda.length ? previewAgenda.map(ev => `
+              <button type="button" class="agenda-row" data-open-agenda="${ev.id}">
                 <div class="agenda-date-box">
                   <strong>${ev.dia}</strong>
                   <span>${ev.mes}</span>
                 </div>
                 <div class="agenda-item-info">
                   <strong>${ev.titulo}</strong>
-                  <span>${[ev.hora, ev.lugar, ev.area].filter(Boolean).join(' · ')}</span>
+                  <span>${[ev.hora, ev.lugar].filter(Boolean).join(' · ')}</span>
                 </div>
-              </div>
-            `).join('')}
+                <i class="ri-arrow-right-s-line agenda-row-chevron"></i>
+              </button>
+            `).join('') : '<p class="cumples-empty">No hay eventos programados próximamente.</p>'}
           </div>
+
+          <button type="button" class="side-card-footer-btn" id="open-agenda-modal-btn">
+            <span>Ver más</span>
+            <i class="ri-arrow-right-up-line"></i>
+          </button>
         </div>
       ` : ''}
 
       <div class="novedades-side-card">
         <div class="novedades-side-header-row">
-          <h4><i class="ri-cake-2-line" style="color: var(--color-primary);"></i> Cumpleaños</h4>
-          ${secondaryLabel ? `<span class="side-header-sub accent">${secondaryLabel}</span>` : ''}
+          <h4>Cumpleaños</h4>
+          ${secondaryLabel ? `<span class="side-header-pill">${secondaryLabel}</span>` : ''}
         </div>
 
         <div class="cumples-groups">
@@ -227,7 +222,7 @@ const Render = {
                     <strong>${c.nombre}</strong>
                     <span>${c.cargo} · ${c.empresa}</span>
                   </div>
-                  <span class="cumple-date">${c.dayStr}</span>
+                  <span class="cumple-date-pill">${c.dayStr}</span>
                 </div>
               `).join('')}
             </div>
@@ -237,8 +232,138 @@ const Render = {
             <p class="cumples-empty">No hay cumpleaños registrados para esta semana.</p>
           ` : ''}
         </div>
+
+        <button type="button" class="side-card-footer-btn" id="open-cumples-modal-btn">
+          <span>Ver más</span>
+          <i class="ri-arrow-right-up-line"></i>
+        </button>
       </div>
     `;
+
+    // Abrir modal de Agenda al hacer clic en "Ver más" o en cualquier evento
+    sideContainer.querySelector('#open-agenda-modal-btn')?.addEventListener('click', () => {
+      this.openAgendaModal(allAgenda);
+    });
+    sideContainer.querySelectorAll('[data-open-agenda]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.openAgendaModal(allAgenda, btn.getAttribute('data-open-agenda'));
+      });
+    });
+
+    // Abrir modal de Cumpleaños al hacer clic en "Ver más"
+    sideContainer.querySelector('#open-cumples-modal-btn')?.addEventListener('click', () => {
+      this.openCumpleanosModal(activeBirthdays);
+    });
+  },
+
+  openAgendaModal(agendaList = [], highlightId = null) {
+    const backdrop = document.querySelector('#side-detail-modal-backdrop');
+    const badge = document.querySelector('#side-modal-badge');
+    const title = document.querySelector('#side-modal-title');
+    const body = document.querySelector('#side-modal-body');
+    if (!backdrop) return;
+
+    if (badge) badge.textContent = 'Agenda Corporativa';
+    if (title) title.textContent = 'Agenda Institucional';
+    if (body) {
+      if (!agendaList.length) {
+        body.innerHTML = `<p class="cumples-empty">No hay eventos registrados en la agenda institucional.</p>`;
+      } else {
+        body.innerHTML = `
+          <div class="agenda-modal-list">
+            ${agendaList.map(ev => `
+              <article class="agenda-modal-card ${highlightId === ev.id ? 'highlighted' : ''}">
+                <div class="agenda-cal-formal">
+                  <span class="agenda-cal-month">${ev.mes}</span>
+                  <strong class="agenda-cal-day">${ev.dia}</strong>
+                </div>
+                <div class="agenda-modal-content">
+                  <h4>${ev.titulo}</h4>
+                  <div class="agenda-modal-meta">
+                    ${ev.hora ? `<span><i class="ri-time-line"></i> ${ev.hora}</span>` : ''}
+                    ${ev.lugar ? `<span><i class="ri-map-pin-line"></i> ${ev.lugar}</span>` : ''}
+                    ${ev.area ? `<span><i class="ri-building-4-line"></i> ${ev.area}</span>` : ''}
+                  </div>
+                  ${ev.detalle ? `<p class="agenda-modal-desc">${ev.detalle}</p>` : ''}
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  },
+
+  openCumpleanosModal(activeBirthdays = []) {
+    const backdrop = document.querySelector('#side-detail-modal-backdrop');
+    const badge = document.querySelector('#side-modal-badge');
+    const title = document.querySelector('#side-modal-title');
+    const body = document.querySelector('#side-modal-body');
+    if (!backdrop) return;
+
+    if (badge) badge.textContent = 'Gestión Humana';
+    if (title) title.textContent = 'Cumpleaños del Grupo';
+    if (body) {
+      if (!activeBirthdays.length) {
+        body.innerHTML = `<p class="cumples-empty">No hay cumpleaños registrados actualmente.</p>`;
+      } else {
+        const renderList = (items) => {
+          if (!items.length) {
+            return `<p class="cumples-empty" style="padding: 18px 16px; text-align: center;">No se encontraron coincidencias.</p>`;
+          }
+          return items.map(c => `
+            <div class="cumple-modal-item ${c.diff === 0 ? 'is-today' : ''}">
+              <div class="cumple-avatar formal ${c.diff === 0 ? 'today-solid' : ''}">${c.initials}</div>
+              <div class="cumple-modal-info">
+                <div class="cumple-modal-top">
+                  <strong>${c.nombre}</strong>
+                  ${c.diff === 0 ? '<span class="cumple-today-pill">Hoy</span>' : ''}
+                </div>
+                <div class="cumple-modal-sub">
+                  <span class="cumple-modal-role">${c.cargo}</span>
+                  <span class="cumple-modal-sep">·</span>
+                  <span class="cumple-modal-company">${c.empresa}</span>
+                </div>
+              </div>
+              <span class="cumple-date-formal">${c.dayStr}</span>
+            </div>
+          `).join('');
+        };
+
+        body.innerHTML = `
+          <div class="cumple-modal-toolbar">
+            <div class="cumple-modal-search">
+              <i class="ri-search-line"></i>
+              <input type="text" id="cumple-modal-search-input" placeholder="Buscar por nombre, cargo o empresa..." autocomplete="off" />
+            </div>
+            <span class="cumple-modal-note">Día y mes · sin año</span>
+          </div>
+          <div class="cumple-modal-list" id="cumple-modal-list">
+            ${renderList(activeBirthdays)}
+          </div>
+        `;
+
+        const input = body.querySelector('#cumple-modal-search-input');
+        const listEl = body.querySelector('#cumple-modal-list');
+        input?.addEventListener('input', () => {
+          const q = input.value.trim().toLowerCase();
+          const filtered = !q ? activeBirthdays : activeBirthdays.filter(c =>
+            (c.nombre || '').toLowerCase().includes(q) ||
+            (c.cargo || '').toLowerCase().includes(q) ||
+            (c.empresa || '').toLowerCase().includes(q)
+          );
+          if (listEl) listEl.innerHTML = renderList(filtered);
+        });
+      }
+    }
+
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
   },
 
   openComunicadoModal(item) {
@@ -248,16 +373,18 @@ const Render = {
     const body = document.querySelector('#com-modal-body');
     if (!backdrop || !item) return;
 
-    if (badge) badge.innerHTML = `<i class="ri-megaphone-line"></i> ${item.ambito || 'Grupo'} · ${item.fecha || ''}`;
+    if (badge) badge.textContent = `Comunicado · ${item.ambito || 'Grupo'}`;
     if (title) title.textContent = item.titulo || '';
     if (body) {
       body.innerHTML = `
-        <div class="com-modal-meta">
-          <span><i class="ri-building-4-line"></i> ${item.area || 'Comunicación Corporativa'}</span>
-          <span><i class="ri-calendar-event-line"></i> ${item.fecha || ''}</span>
+        <div class="com-modal-sheet">
+          <div class="com-modal-meta">
+            <span><i class="ri-building-4-line"></i> ${item.area || 'Comunicación Corporativa'}</span>
+            <span><i class="ri-calendar-event-line"></i> ${item.fecha || ''}</span>
+          </div>
+          <p class="com-modal-lead">${item.resumen || ''}</p>
+          ${item.contenido ? `<p class="com-modal-text">${item.contenido}</p>` : ''}
         </div>
-        <p class="com-modal-lead">${item.resumen || ''}</p>
-        ${item.contenido ? `<p class="com-modal-text">${item.contenido}</p>` : ''}
       `;
     }
     backdrop.classList.add('open');
@@ -420,18 +547,25 @@ const Render = {
     );
 
     const manualHtml = `
-      <div class="gh-functions-card gh-modal-functions">
-        <div class="gh-block-section">
-          <h4><i class="ri-focus-2-line"></i> Propósito del Puesto</h4>
-          <p>${manual.proposito_puesto || ''}</p>
-        </div>
+      <div class="gh-manual-stack">
+        <section class="gh-sheet-card accent-primary">
+          <span class="gh-sheet-eyebrow">Propósito del Puesto</span>
+          <p class="gh-sheet-purpose">${manual.proposito_puesto || ''}</p>
+        </section>
 
-        <div class="gh-block-section">
-          <h4><i class="ri-list-check-2"></i> Funciones y Responsabilidades</h4>
+        <section class="gh-sheet-card accent-slate">
+          <div class="gh-sheet-head">
+            <span class="gh-sheet-eyebrow slate">Funciones y Responsabilidades</span>
+          </div>
           <ul class="gh-functions-list">
-            ${(manual.funciones || []).map(f => `<li><i class="ri-checkbox-circle-line"></i><span>${f}</span></li>`).join('')}
+            ${(manual.funciones || []).map(f => `
+              <li>
+                <span class="gh-fn-bullet" aria-hidden="true"></span>
+                <span>${f}</span>
+              </li>
+            `).join('')}
           </ul>
-        </div>
+        </section>
       </div>
     `;
 
@@ -452,11 +586,11 @@ const Render = {
 
         <div class="gh-objectives-grid">
           ${objetivos.map(obj => {
-            const done = obj.avance >= 100 || obj.estado === 'Cumplido';
-            return `
-              <article class="gh-objective-card">
+      const done = obj.avance >= 100 || obj.estado === 'Cumplido';
+      return `
+              <article class="gh-objective-card ${done ? 'is-done' : ''}">
                 <div class="gh-obj-top">
-                  <span class="gh-obj-weight">Peso: ${obj.peso}%</span>
+                  <span class="gh-obj-weight">Peso ${obj.peso}%</span>
                   <span class="gh-obj-status ${done ? 'done' : 'progress'}">${obj.estado}</span>
                 </div>
                 <h4 class="gh-obj-title">${obj.titulo}</h4>
@@ -469,19 +603,21 @@ const Render = {
                 </div>
               </article>
             `;
-          }).join('')}
+    }).join('')}
         </div>
       </div>
     `;
 
     container.innerHTML = `
-      <div class="gh-tabs-bar">
-        <button type="button" class="gh-tab-btn ${this.currentGhTab === 'manual' ? 'active' : ''}" data-gh="manual">
-          <i class="ri-file-user-line"></i> <span>Mi Manual de Funciones</span>
-        </button>
-        <button type="button" class="gh-tab-btn ${this.currentGhTab === 'objetivos' ? 'active' : ''}" data-gh="objetivos">
-          <i class="ri-bar-chart-grouped-line"></i> <span>Mis Objetivos de Desempeño</span>
-        </button>
+      <div class="gh-tabs-wrap">
+        <div class="gh-tabs-bar" role="tablist">
+          <button type="button" role="tab" class="gh-tab-btn ${this.currentGhTab === 'manual' ? 'active' : ''}" data-gh="manual" aria-selected="${this.currentGhTab === 'manual'}">
+            Mi Manual de Funciones
+          </button>
+          <button type="button" role="tab" class="gh-tab-btn ${this.currentGhTab === 'objetivos' ? 'active' : ''}" data-gh="objetivos" aria-selected="${this.currentGhTab === 'objetivos'}">
+            Mis Objetivos de Desempeño
+          </button>
+        </div>
       </div>
       ${this.currentGhTab === 'manual' ? manualHtml : objetivosHtml}
     `;
@@ -505,39 +641,6 @@ const Render = {
     const businesses = org.negocios || [];
     const gov = org.gobernanza || [];
 
-    // Mapa jerárquico de cada sección del organigrama
-    const hierarchyMap = {
-      'gov-0': { titulo: gov[0] || 'Asamblea Familiar', subtitulo: 'Órgano Supremo de Gobernanza Familiar', superior: 'Nivel máximo del Holding', siguiente: gov[1] || 'Consejo Familiar' },
-      'gov-1': { titulo: gov[1] || 'Consejo Familiar', subtitulo: 'Gobernanza y Continuidad Familiar', superior: gov[0] || 'Asamblea Familiar', siguiente: gov[2] || 'Directorio' },
-      'gov-2': { titulo: gov[2] || 'Directorio', subtitulo: 'Dirección Estratégica del Holding', superior: gov[1] || 'Consejo Familiar', siguiente: `${org.ceo?.nombre || 'CEO Corporativo'} (${org.ceo?.cargo || 'CEO'})` },
-      'ceo': {
-        titulo: org.ceo?.nombre || 'MSc. Norma Pacheco Suárez',
-        subtitulo: org.ceo?.cargo || 'CEO Corporativo',
-        superior: gov[2] || 'Directorio',
-        siguiente: 'Asesorías (Tributaria y Legal), 6 Servicios Corporativos y 5 Unidades de Negocio'
-      },
-      'adv-0': { titulo: (org.asesorias || [])[0] || 'Asesoría Tributaria', subtitulo: 'Staff de Asesoría Especializada', superior: `${org.ceo?.nombre || 'CEO Corporativo'}`, siguiente: 'Soporte normativo y fiscal transversal a Servicios y Negocios' },
-      'adv-1': { titulo: (org.asesorias || [])[1] || 'Asesoría Legal', subtitulo: 'Staff de Asesoría Jurídica', superior: `${org.ceo?.nombre || 'CEO Corporativo'}`, siguiente: 'Respaldo legal y societario transversal a Servicios y Negocios' }
-    };
-
-    services.forEach(s => {
-      hierarchyMap[s.id] = {
-        titulo: s.area,
-        subtitulo: `${s.responsable} · Servicio Corporativo (Centro de Costos)`,
-        superior: `${org.ceo?.nombre || 'CEO Corporativo'}`,
-        siguiente: `Soporte transversal a los 5 Negocios (${businesses.map(b => b.nombre).join(', ')})`
-      };
-    });
-
-    businesses.forEach(b => {
-      hierarchyMap[b.id] = {
-        titulo: `Negocio ${b.nombre}`,
-        subtitulo: `${b.responsable} · Centro de Beneficios`,
-        superior: `${org.ceo?.nombre || 'CEO Corporativo'}`,
-        siguiente: b.siguiente || `Unidades operativas y gerencias de ${b.nombre}`
-      };
-    });
-
     const renderAvatar = (item, fallbackIcon = 'ri-user-line', bg = 'var(--color-primary)') => {
       if (item.foto) {
         return `<img src="${item.foto}" alt="${item.responsable || item.nombre}" class="org-node-avatar" />`;
@@ -552,14 +655,14 @@ const Render = {
           <div class="org-gov-chain">
             ${gov.map((g, idx) => `
               ${idx > 0 ? '<span class="org-gov-line"></span>' : ''}
-              <button type="button" class="org-gov-pill org-clickable" data-org-node="gov-${idx}">${g}</button>
+              <button type="button" class="org-gov-pill org-clickable" data-org-type="top" data-org-node="gov-${idx}">${g}</button>
             `).join('')}
           </div>
 
           <div class="org-vertical-connector"></div>
 
           <div class="org-ceo-row">
-            <button type="button" class="org-ceo-card org-clickable" data-org-node="ceo">
+            <button type="button" class="org-ceo-card org-clickable" data-org-type="top" data-org-node="ceo">
               <img src="${org.ceo?.foto || 'assets/images/Norma Pacheco.jpg'}" alt="${org.ceo?.nombre || 'CEO'}" class="org-ceo-photo" />
               <div style="text-align: left;">
                 <h4 class="org-ceo-name">${org.ceo?.nombre || ''}</h4>
@@ -568,28 +671,29 @@ const Render = {
             </button>
 
             <div class="org-advisory-stack">
-              ${(org.asesorias || []).map((a, idx) => `<button type="button" class="org-advisory-pill org-clickable" data-org-node="adv-${idx}">${a}</button>`).join('')}
+              ${(org.asesorias || []).map((a, idx) => `<button type="button" class="org-advisory-pill org-clickable" data-org-type="top" data-org-node="adv-${idx}">${a}</button>`).join('')}
             </div>
-          </div>
-        </div>
-
-        <!-- Visor Jerárquico Interactivo -->
-        <div class="org-hierarchy-banner" id="org-hierarchy-banner">
-          <div class="org-hierarchy-hint">
-            <i class="ri-node-tree"></i>
-            <span>Haz clic en cualquier sección del organigrama para ver a quién reporta y cuál es su siguiente nivel jerárquico.</span>
           </div>
         </div>
 
         <!-- Matriz Desktop -->
         <div class="org-matrix-desktop">
-          <div class="org-matrix-grid" style="grid-template-columns: 220px repeat(${services.length}, minmax(140px, 1fr));">
-            <div class="org-matrix-corner">
-              <span>Negocios ↓</span>
-              <span>Servicios →</span>
+          <div class="org-matrix-grid" style="grid-template-columns: 230px repeat(${services.length}, minmax(140px, 1fr));">
+            <div class="org-matrix-corner" aria-hidden="true">
+              <svg class="org-corner-diag" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="0" y1="0" x2="100" y2="100" />
+              </svg>
+              <div class="org-corner-axis org-corner-srv">
+                <span class="org-corner-title">Servicios <i class="ri-arrow-right-line"></i></span>
+                <span class="org-corner-sub">Centro de Costos</span>
+              </div>
+              <div class="org-corner-axis org-corner-biz">
+                <span class="org-corner-title"><i class="ri-arrow-down-line"></i> Negocios</span>
+                <span class="org-corner-sub">Centro de Beneficios</span>
+              </div>
             </div>
             ${services.map(s => `
-              <button type="button" class="org-srv-node org-clickable" data-org-node="${s.id}">
+              <button type="button" class="org-srv-node org-clickable" data-org-type="srv" data-org-node="${s.id}" aria-pressed="false">
                 ${renderAvatar(s)}
                 <strong>${s.responsable}</strong>
                 <span>${s.area}</span>
@@ -597,7 +701,7 @@ const Render = {
             `).join('')}
 
             ${businesses.map(b => `
-              <button type="button" class="org-biz-node org-clickable" data-org-node="${b.id}" style="--biz-color: ${b.color || 'var(--color-primary)'};">
+              <button type="button" class="org-biz-node org-clickable" data-org-type="biz" data-org-node="${b.id}" style="--biz-color: ${b.color || 'var(--color-primary)'};" aria-pressed="false">
                 ${renderAvatar(b, 'ri-building-2-line', b.color || 'var(--color-primary)')}
                 <div class="org-biz-text">
                   <span class="org-biz-tag">Negocio</span>
@@ -606,7 +710,7 @@ const Render = {
                 </div>
               </button>
               ${services.map(s => `
-                <div class="org-matrix-cell" title="${s.area} ↔ Negocio ${b.nombre}">
+                <div class="org-matrix-cell" data-srv="${s.id}" data-biz="${b.id}" style="--biz-color: ${b.color || 'var(--color-primary)'};" title="${s.area} ↔ Negocio ${b.nombre}">
                   <span class="org-dot lit"></span>
                 </div>
               `).join('')}
@@ -620,7 +724,7 @@ const Render = {
             <h4 class="org-mobile-heading"><i class="ri-customer-service-line"></i> Servicios Corporativos (Centro de Costos)</h4>
             <div class="org-mobile-cards">
               ${services.map(s => `
-                <button type="button" class="org-mobile-card org-clickable" data-org-node="${s.id}">
+                <button type="button" class="org-mobile-card org-clickable" data-org-type="srv" data-org-node="${s.id}" aria-pressed="false">
                   ${renderAvatar(s)}
                   <div class="org-mobile-card-text">
                     <strong>${s.responsable}</strong>
@@ -635,7 +739,7 @@ const Render = {
             <h4 class="org-mobile-heading"><i class="ri-building-2-line"></i> Negocios (Centro de Beneficios)</h4>
             <div class="org-mobile-cards">
               ${businesses.map(b => `
-                <button type="button" class="org-mobile-card biz org-clickable" data-org-node="${b.id}" style="border-left-color: ${b.color || 'var(--color-primary)'};">
+                <button type="button" class="org-mobile-card biz org-clickable" data-org-type="biz" data-org-node="${b.id}" style="border-left-color: ${b.color || 'var(--color-primary)'}; --biz-color: ${b.color || 'var(--color-primary)'};" aria-pressed="false">
                   ${renderAvatar(b, 'ri-building-2-line', b.color || 'var(--color-primary)')}
                   <div class="org-mobile-card-text">
                     <strong>Negocio ${b.nombre}</strong>
@@ -649,46 +753,81 @@ const Render = {
       </div>
     `;
 
-    const bannerEl = container.querySelector('#org-hierarchy-banner');
-    const selectNode = (nodeId) => {
+    let activeNodeId = null;
+
+    const clearSelection = () => {
+      activeNodeId = null;
       container.querySelectorAll('.org-clickable').forEach(el => {
-        el.classList.toggle('org-selected', el.getAttribute('data-org-node') === nodeId);
+        el.classList.remove('org-selected', 'org-dimmed', 'org-related');
+        el.setAttribute('aria-pressed', 'false');
       });
-      const info = hierarchyMap[nodeId];
-      if (!bannerEl || !info) return;
-      bannerEl.innerHTML = `
-        <div class="org-hierarchy-active">
-          <div class="org-h-step">
-            <span class="org-h-label"><i class="ri-arrow-up-line"></i> Reporta / Depende de</span>
-            <strong>${info.superior}</strong>
-          </div>
-          <i class="ri-arrow-right-line org-h-arrow"></i>
-          <div class="org-h-step current">
-            <span class="org-h-label"><i class="ri-focus-3-line"></i> Sección seleccionada</span>
-            <strong>${info.titulo}</strong>
-            <small>${info.subtitulo}</small>
-          </div>
-          <i class="ri-arrow-right-line org-h-arrow"></i>
-          <div class="org-h-step next">
-            <span class="org-h-label"><i class="ri-arrow-down-line"></i> Siguiente jerárquicamente</span>
-            <strong>${info.siguiente}</strong>
-          </div>
-          <button type="button" class="org-h-clear" id="org-h-clear" title="Limpiar selección"><i class="ri-close-line"></i></button>
-        </div>
-      `;
-      bannerEl.querySelector('#org-h-clear')?.addEventListener('click', () => {
-        container.querySelectorAll('.org-clickable').forEach(el => el.classList.remove('org-selected'));
-        bannerEl.innerHTML = `
-          <div class="org-hierarchy-hint">
-            <i class="ri-node-tree"></i>
-            <span>Haz clic en cualquier sección del organigrama para ver a quién reporta y cuál es su siguiente nivel jerárquico.</span>
-          </div>
-        `;
+      container.querySelectorAll('.org-matrix-cell').forEach(cell => {
+        cell.classList.remove('org-cell-highlight', 'org-cell-dim');
       });
     };
 
+    const selectNode = (nodeId, nodeType) => {
+      if (!nodeId || activeNodeId === nodeId) {
+        clearSelection();
+        return;
+      }
+
+      clearSelection();
+      activeNodeId = nodeId;
+
+      // Destacar el nodo seleccionado (desktop y móvil)
+      container.querySelectorAll(`.org-clickable[data-org-node="${nodeId}"]`).forEach(el => {
+        el.classList.add('org-selected');
+        el.setAttribute('aria-pressed', 'true');
+      });
+
+      if (nodeType === 'srv') {
+        // Atenuar los otros servicios; mantener visibles todos los negocios vinculados
+        container.querySelectorAll('.org-clickable[data-org-type="srv"]').forEach(el => {
+          if (el.getAttribute('data-org-node') !== nodeId) el.classList.add('org-dimmed');
+        });
+        container.querySelectorAll('.org-clickable[data-org-type="biz"]').forEach(el => {
+          el.classList.add('org-related');
+        });
+        // Iluminar toda la columna de la matriz
+        container.querySelectorAll('.org-matrix-cell').forEach(cell => {
+          if (cell.getAttribute('data-srv') === nodeId) {
+            cell.classList.add('org-cell-highlight');
+          } else {
+            cell.classList.add('org-cell-dim');
+          }
+        });
+      } else if (nodeType === 'biz') {
+        // Atenuar los otros negocios; mantener visibles todos los servicios transversales
+        container.querySelectorAll('.org-clickable[data-org-type="biz"]').forEach(el => {
+          if (el.getAttribute('data-org-node') !== nodeId) el.classList.add('org-dimmed');
+        });
+        container.querySelectorAll('.org-clickable[data-org-type="srv"]').forEach(el => {
+          el.classList.add('org-related');
+        });
+        // Iluminar toda la fila de la matriz
+        container.querySelectorAll('.org-matrix-cell').forEach(cell => {
+          if (cell.getAttribute('data-biz') === nodeId) {
+            cell.classList.add('org-cell-highlight');
+          } else {
+            cell.classList.add('org-cell-dim');
+          }
+        });
+      }
+    };
+
     container.querySelectorAll('.org-clickable').forEach(btn => {
-      btn.addEventListener('click', () => selectNode(btn.getAttribute('data-org-node')));
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectNode(btn.getAttribute('data-org-node'), btn.getAttribute('data-org-type'));
+      });
+    });
+
+    // Clic fuera de las tarjetas limpia el enfoque
+    container.addEventListener('click', (e) => {
+      if (!e.target.closest('.org-clickable')) {
+        clearSelection();
+      }
     });
   },
 
