@@ -11,11 +11,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 
   <!-- Autenticación simulada Microsoft 365: redirige a login.html si no hay sesión -->
-  <script src="js/auth.js?v=49"></script>
+  <script src="js/auth.js?v=51"></script>
 
   <!-- Estilos del Sistema -->
-  <link rel="stylesheet" href="css/variables.css?v=49">
-  <link rel="stylesheet" href="css/styles.css?v=49">
+  <link rel="stylesheet" href="css/variables.css?v=51">
+  <link rel="stylesheet" href="css/styles.css?v=51">
 </head>
 <body>
 
@@ -68,19 +68,28 @@
               <div class="profile-popover-body">
                 <div class="profile-popover-details">
                   <div class="profile-detail-box">
-                    <span class="profile-detail-label">Cargo</span>
-                    <strong id="profile-cargo-display">-</strong>
+                    <i class="ri-briefcase-4-line profile-row-icon" aria-hidden="true"></i>
+                    <div class="profile-detail-text">
+                      <span class="profile-detail-label">Cargo</span>
+                      <strong id="profile-cargo-display">-</strong>
+                    </div>
                   </div>
                   <div class="profile-detail-box">
-                    <span class="profile-detail-label">Área</span>
-                    <strong id="profile-area-display">-</strong>
+                    <i class="ri-organization-chart profile-row-icon" aria-hidden="true"></i>
+                    <div class="profile-detail-text">
+                      <span class="profile-detail-label">Área</span>
+                      <strong id="profile-area-display">-</strong>
+                    </div>
                   </div>
                   <div class="profile-theme-row">
-                    <div class="profile-detail-text">
-                      <span class="profile-detail-label">Apariencia</span>
-                      <strong>Modo oscuro</strong>
+                    <div class="profile-theme-left">
+                      <i class="ri-sun-line profile-row-icon" aria-hidden="true"></i>
+                      <div class="profile-detail-text">
+                        <span class="profile-detail-label">Apariencia</span>
+                        <strong>Modo oscuro</strong>
+                      </div>
                     </div>
-                    <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Cambiar entre modo claro y oscuro" title="Modo Claro / Modo Oscuro">
+                    <button type="button" class="theme-toggle-btn profile-theme-pill" id="theme-toggle" aria-label="Cambiar entre modo claro y oscuro" title="Modo Claro / Modo Oscuro">
                       <i class="ri-sun-line icon-sun" title="Modo Claro"></i>
                       <i class="ri-moon-line icon-moon" title="Modo Oscuro"></i>
                       <span class="theme-toggle-slider"></span>
@@ -90,7 +99,7 @@
 
                 <div class="profile-popover-actions">
                   <button type="button" class="btn-profile-open" id="open-gh-modal-btn">
-                    Ver Perfil
+                    <i class="ri-external-link-line"></i> Ver Perfil
                   </button>
                   <button type="button" class="btn-profile-logout" data-auth-logout>
                     <i class="ri-logout-box-r-line"></i> Salir
@@ -291,8 +300,8 @@
   </div>
 
   <!-- ================= SCRIPTS DE LA APLICACIÓN ================= -->
-  <script src="js/store.js?v=49"></script>
-  <script src="js/render.js?v=49"></script>
-  <script src="js/app.js?v=49"></script>
+  <script src="js/store.js?v=51"></script>
+  <script src="js/render.js?v=51"></script>
+  <script src="js/app.js?v=51"></script>
 </body>
 </html>

@@ -218,8 +218,13 @@ a {
 
 .admin-nav-item.active {
   background: var(--color-primary);
-  color: #FFFFFF;
+  color: var(--text-on-primary);
   box-shadow: 0 4px 12px rgba(0, 155, 142, 0.3);
+}
+
+[data-theme="dark"] .admin-nav-item.active {
+  background: var(--color-primary-dark);
+  color: #FFFFFF;
 }
 
 .admin-nav-item.active .nav-item-label i {
@@ -535,6 +540,10 @@ a {
   flex-shrink: 0;
 }
 
+[data-theme="dark"] .admin-switch-track {
+  background: #334155;
+}
+
 .admin-switch-track::after {
   content: "";
   position: absolute;
@@ -773,7 +782,7 @@ a {
 
 .type-badge.featured {
   background: var(--color-primary);
-  color: #FFFFFF;
+  color: var(--text-on-primary);
   margin-left: 6px;
 }
 
@@ -1169,7 +1178,7 @@ textarea.form-control {
 .icon-pick-btn.active {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #FFFFFF;
+  color: var(--text-on-primary);
 }
 
 .media-upload-box {
@@ -1278,6 +1287,12 @@ textarea.form-control {
 }
 
 /* ================= RESPONSIVE ================= */
+@media (max-width: 1080px) {
+  .header-right-actions {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 1024px) {
   .institutional-grid {
     grid-template-columns: 1fr;
